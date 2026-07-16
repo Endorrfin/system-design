@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0E1217" />
+    <!-- Resolve theme before first paint to avoid a flash (dark is the brand default). -->
+    <script>
+      (function () {
+        try {
+          var m = localStorage.getItem('sdguide.theme');
+          var light =
+            m === 'light' ||
+            (m !== 'dark' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: light)').matches);
+          document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+          if (light) {
+            var mc = document.querySelector('meta[name="theme-color"]');
+            if (mc) mc.setAttribute('content', '#f5f7fa');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta
+            name="description"
+            content="Deep, interactive, bilingual (EN/UA) guide to system design through four real tasks — mass broadcasting on rate-limited channels, a Kafka event log with replay, ACID slot booking on PG+Redis, and a searchable dialog archive with GDPR delete."
+    />
+    <meta name="author" content="Vasyl Krupka" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="System Design — The Comprehensive Guide" />
+    <meta property="og:title" content="System Design — The Comprehensive Guide" />
+    <meta property="og:description" content="Four real system-design tasks engineered end to end — queues (BullMQ/RabbitMQ), event logs (Kafka), pure ACID (PG+Redis) and derived stores (OpenSearch+S3) — with live simulators." />
+    <meta property="og:url" content="https://endorrfin.github.io/system-design-comprehensive-guide/" />
+    <meta property="og:image" content="https://endorrfin.github.io/system-design-comprehensive-guide/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="System Design — The Comprehensive Guide: four tasks, engineered end to end." />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="System Design — The Comprehensive Guide" />
+    <meta name="twitter:description" content="A deep, interactive, bilingual (EN/UA) guide to system design through four real tasks — by Vasyl Krupka." />
+    <meta name="twitter:image" content="https://endorrfin.github.io/system-design-comprehensive-guide/og.png" />
+    <title>System Design — The Comprehensive Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

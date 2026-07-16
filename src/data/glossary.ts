@@ -1,0 +1,408 @@
+import type { GlossaryEntry } from './types';
+
+/*
+ * Bilingual glossary (terms stay English; the gloss is translated). Seeded with every term the
+ * task brief calls out (idempotency, determinism, retry, durability, latency, retention,
+ * compliance, fallback chain, delay, priority, pause, rate limit + abbreviations) plus the
+ * vocabulary Section II introduces. Expanded as later sections are authored.
+ */
+export const glossary: GlossaryEntry[] = [
+  {
+    term: 'Idempotency',
+    def: {
+      en: 'The property that applying an operation twice has the same effect as once. In messaging: a redelivered job or webhook must not double its effect — achieved via claims, unique keys or upserts.',
+      uk: 'Властивість, за якої повторне застосування операції дає той самий ефект, що й одне. У месенджингу: редоставлений job чи webhook не повинен подвоїти ефект — досягається через claims, унікальні ключі або upserts.',
+    },
+    seeAlso: ['At-least-once', 'At-most-once', 'Retry'],
+  },
+  {
+    term: 'Determinism',
+    def: {
+      en: 'Same inputs → same outputs, every run. In campaigns: a frozen recipient snapshot makes progress, resume and reports reproducible; a live segment query does not.',
+      uk: 'Однакові входи → однакові виходи, щоразу. У кампаніях: заморожений snapshot одержувачів робить прогрес, відновлення і звіти відтворюваними; живий запит сегмента — ні.',
+    },
+    seeAlso: ['Snapshot'],
+  },
+  {
+    term: 'Retry',
+    def: {
+      en: 'Re-executing a failed operation, usually with backoff and a bounded attempt count. Safe only when the operation is idempotent or the duplicate is acceptable.',
+      uk: 'Повторне виконання невдалої операції, зазвичай із backoff і обмеженою кількістю спроб. Безпечний лише коли операція ідемпотентна або дубль прийнятний.',
+    },
+    seeAlso: ['Backoff', 'Idempotency', 'DLQ'],
+  },
+  {
+    term: 'Backoff',
+    def: {
+      en: 'Growing the delay between retries (often exponentially, with jitter) so a struggling dependency gets air instead of a stampede.',
+      uk: 'Зростання затримки між ретраями (часто експоненційне, з jitter), щоб залежність у скруті отримала повітря, а не тисняву.',
+    },
+    seeAlso: ['Retry', 'Rate limit'],
+  },
+  {
+    term: 'Durability',
+    def: {
+      en: 'The guarantee that acknowledged data survives crashes and restarts. PG gives it via WAL/fsync; Redis only as configured (AOF/RDB) — which is why the queue layer is designed rebuildable.',
+      uk: 'Гарантія, що підтверджені дані переживають падіння і рестарти. PG дає її через WAL/fsync; Redis — лише як налаштовано (AOF/RDB), тому шар черги проєктується відновлюваним.',
+    },
+    seeAlso: ['Source of truth', 'WAL'],
+  },
+  {
+    term: 'Latency',
+    def: {
+      en: 'Time from request to response (or event to effect). Stated as percentiles: p50 is typical, p99 is what angry users experience.',
+      uk: 'Час від запиту до відповіді (або від події до ефекту). Виражається перцентилями: p50 — типовий, p99 — те, що відчувають розлючені користувачі.',
+    },
+    seeAlso: ['Throughput', 'SLA'],
+  },
+  {
+    term: 'Throughput',
+    def: {
+      en: 'Operations per unit time the system sustains (msg/s here). Distinct from latency: a paced dispatcher deliberately trades peak throughput for stable latency and honored budgets.',
+      uk: 'Кількість операцій за одиницю часу, яку система витримує (тут msg/s). Відмінна від latency: dispatcher із темпом свідомо міняє піковий throughput на стабільну latency і дотримані бюджети.',
+    },
+    seeAlso: ['Latency', 'Rate limit'],
+  },
+  {
+    term: 'Retention',
+    def: {
+      en: 'How long data is kept before deletion or archival. Design it as a mechanism (partition drop, log retention window), not as a future cleanup script.',
+      uk: 'Скільки дані живуть до видалення чи архівації. Проєктуйте як механізм (drop партиції, вікно retention логу), а не як «колись напишемо cleanup-скрипт».',
+    },
+    seeAlso: ['Partitioning (PG)'],
+  },
+  {
+    term: 'Compliance',
+    def: {
+      en: 'Meeting external rules (GDPR, sector policies): audit archives, mandatory retention, deletion on request. In Task 2 it forbids event loss; in Task 4 it drives GDPR-delete across every layer.',
+      uk: 'Відповідність зовнішнім правилам (GDPR, галузеві політики): аудиторські архіви, обовʼязковий retention, видалення на запит. У задачі 2 це забороняє втрату подій; у задачі 4 — жене GDPR-delete крізь усі шари.',
+    },
+    seeAlso: ['GDPR', 'PII', 'Retention'],
+  },
+  {
+    term: 'Fallback chain',
+    def: {
+      en: 'An ordered list of channels tried per recipient (TG → Viber → SMS). Advances on channel absence or permanent errors only — never on transient errors, or you mint duplicates.',
+      uk: 'Упорядкований список каналів на одержувача (TG → Viber → SMS). Рухається лише за відсутності каналу або на permanent-помилках — ніколи на transient, інакше карбуєте дублі.',
+    },
+    seeAlso: ['Permanent vs transient error'],
+  },
+  {
+    term: 'Delay (delayed job)',
+    def: {
+      en: 'A job scheduled to become runnable at a future time. Native in BullMQ; on RabbitMQ requires the TTL+DLX pattern (the delay plugin is archived); absent in Kafka.',
+      uk: 'Job, запланований стати виконуваним у майбутньому. Нативно в BullMQ; на RabbitMQ — через патерн TTL+DLX (delay-плагін заархівовано); відсутній у Kafka.',
+    },
+    seeAlso: ['DLX', 'TTL'],
+  },
+  {
+    term: 'Priority',
+    def: {
+      en: 'Serving some work before other work. Expressible inside one queue (BullMQ 1…2^21, RabbitMQ per-queue levels) or — often cleaner — as separate queues per traffic class.',
+      uk: 'Обслуговування однієї роботи раніше за іншу. Виражається всередині черги (BullMQ 1…2^21, рівні RabbitMQ) або — часто чистіше — окремими чергами на клас трафіку.',
+    },
+    seeAlso: ['Traffic class'],
+  },
+  {
+    term: 'Pause / resume',
+    def: {
+      en: 'Stopping new work pickup while letting in-flight work finish. Queue-level in BullMQ; at campaign level implemented as state the pacer re-reads between batches.',
+      uk: 'Зупинка взяття нової роботи з дозволом in-flight роботі завершитись. На рівні черги — у BullMQ; на рівні кампанії — стан, який pacer перечитує між батчами.',
+    },
+  },
+  {
+    term: 'Rate limit',
+    def: {
+      en: 'A cap on operations per time window, enforced by you (token bucket, queue limiter) or on you (provider 429). Design rule: treat provider limits as budgets spent server-side.',
+      uk: 'Стеля операцій за вікно часу — або ваша (token bucket, limiter черги), або над вами (429 провайдера). Правило дизайну: ліміти провайдера — бюджети, що витрачаються на боці сервера.',
+    },
+    seeAlso: ['Token bucket', 'Throttling (429)'],
+  },
+  {
+    term: 'Token bucket',
+    def: {
+      en: 'A rate-limiting algorithm: tokens refill at rate R up to capacity C; each send spends one. Allows short bursts to C while bounding the sustained rate to R.',
+      uk: 'Алгоритм rate limiting: токени поповнюються зі швидкістю R до ємності C; кожна відправка витрачає один. Дозволяє короткі сплески до C, обмежуючи сталий темп до R.',
+    },
+    seeAlso: ['Rate limit'],
+  },
+  {
+    term: 'Throttling (429)',
+    def: {
+      en: 'The provider telling you to slow down (HTTP 429, often with retry-after). It is flow control, not failure: honor the wait, never hop the fallback chain on it.',
+      uk: 'Провайдер каже сповільнитись (HTTP 429, часто з retry-after). Це керування потоком, а не відмова: почекайте скільки сказано і ніколи не стрибайте fallback-ланцюгом через 429.',
+    },
+    seeAlso: ['Rate limit', 'Fallback chain'],
+  },
+  {
+    term: 'Permanent vs transient error',
+    def: {
+      en: 'Permanent: retrying cannot help (bot blocked, invalid number) — fail fast, hop the chain. Transient: might succeed later (429, timeout, 5xx) — retry in place with backoff.',
+      uk: 'Permanent: ретрай не допоможе (bot blocked, недійсний номер) — швидкий fail і стрибок ланцюгом. Transient: може вдатись пізніше (429, timeout, 5xx) — ретрай на місці з backoff.',
+    },
+    seeAlso: ['Fallback chain', 'Retry'],
+  },
+  {
+    term: 'SLA',
+    def: {
+      en: 'Service Level Agreement — a promised bound ("OTP ≤ 5 s", "500k ≤ 2 h"). Every SLA in a task should map to a visible mechanism in the design.',
+      uk: 'Service Level Agreement — обіцяна межа («OTP ≤ 5 с», «500 тис. ≤ 2 год»). Кожен SLA у задачі має відображатись у видимий механізм дизайну.',
+    },
+    seeAlso: ['Latency'],
+  },
+  {
+    term: 'OTP',
+    def: {
+      en: 'One-Time Password — a transactional message with a hard latency SLA and at-least-once delivery: a lost OTP blocks a user; a duplicated one is merely odd.',
+      uk: 'One-Time Password — транзакційне повідомлення з жорстким SLA на latency і доставкою at-least-once: втрачений OTP блокує користувача; задубльований — лише дивний.',
+    },
+    seeAlso: ['At-least-once', 'Traffic class'],
+  },
+  {
+    term: 'Fan-out',
+    def: {
+      en: 'Turning one input into many outputs — one campaign into 500k sends, one event into four consumers. The design question is always: where does the multiplication happen, and what paces it?',
+      uk: 'Перетворення одного входу на багато виходів — одна кампанія на 500 тис. відправок, одна подія на чотирьох споживачів. Питання дизайну незмінне: де відбувається множення і що задає йому темп?',
+    },
+    seeAlso: ['Pacer'],
+  },
+  {
+    term: 'Pacer',
+    def: {
+      en: 'This guide’s name for the loop that feeds a big job into queues in small, cancellable, checkpointed batches — the component that makes 500k controllable.',
+      uk: 'Назва (в цьому гайді) циклу, що згодовує велику роботу в черги маленькими, скасовуваними, checkpoint-нутими батчами — компонент, що робить 500 тис. керованими.',
+    },
+    seeAlso: ['Fan-out', 'Checkpoint'],
+  },
+  {
+    term: 'Checkpoint',
+    def: {
+      en: 'A persisted position in a long process (the campaign cursor, a Kafka offset) from which work resumes after a crash — resume, not restart.',
+      uk: 'Збережена позиція в довгому процесі (курсор кампанії, offset у Kafka), з якої робота продовжується після падіння — продовження, а не рестарт.',
+    },
+    seeAlso: ['Offset', 'Pacer'],
+  },
+  {
+    term: 'Snapshot',
+    def: {
+      en: 'A frozen copy of a moving set taken at a defined moment — here, the campaign audience materialized at launch as the stable denominator for sending, progress and reports.',
+      uk: 'Заморожена копія рухомої множини, знята у визначений момент, — тут аудиторія кампанії, матеріалізована на запуску як стабільний знаменник відправки, прогресу і звітів.',
+    },
+    seeAlso: ['Determinism'],
+  },
+  {
+    term: 'At-most-once',
+    def: {
+      en: 'Delivery semantics that may lose but never duplicates (claim state before sending). The right contract for marketing, where a duplicate costs more than a loss.',
+      uk: 'Семантика доставки, що може втратити, але ніколи не дублює (claim стану до відправки). Правильний контракт для маркетингу, де дубль коштує дорожче за втрату.',
+    },
+    seeAlso: ['At-least-once', 'Idempotency'],
+  },
+  {
+    term: 'At-least-once',
+    def: {
+      en: 'Delivery semantics that never loses but may duplicate (send, then mark, retry on doubt). The default of every queue/log; consumers must be idempotent.',
+      uk: 'Семантика доставки, що ніколи не втрачає, але може дублювати (send, потім mark, ретрай за сумніву). Default кожної черги/логу; споживачі мусять бути ідемпотентними.',
+    },
+    seeAlso: ['At-most-once', 'Exactly-once'],
+  },
+  {
+    term: 'Exactly-once',
+    def: {
+      en: 'The marketing name for "at-least-once transport + idempotent effects". No broker delivers exactly-once side effects to an external API; you build it with claims/keys.',
+      uk: 'Маркетингова назва для «at-least-once транспорт + ідемпотентні ефекти». Жоден брокер не доставляє exactly-once побічні ефекти до зовнішнього API; це будується claims/ключами.',
+    },
+    seeAlso: ['Idempotency', 'At-least-once'],
+  },
+  {
+    term: 'DLQ',
+    def: {
+      en: 'Dead-Letter Queue — where messages/jobs go after exhausting retries, so poison work stops blocking the line and becomes inspectable. In RabbitMQ implemented via DLX.',
+      uk: 'Dead-Letter Queue — куди потрапляють повідомлення/jobs після вичерпання ретраїв, щоб отруйна робота перестала блокувати лінію і стала оглядною. У RabbitMQ реалізується через DLX.',
+    },
+    seeAlso: ['DLX', 'Poison message'],
+  },
+  {
+    term: 'DLX',
+    def: {
+      en: 'Dead-Letter Exchange — RabbitMQ’s mechanism that re-routes rejected/expired messages to another exchange; also half of the TTL+DLX delayed-delivery pattern.',
+      uk: 'Dead-Letter Exchange — механізм RabbitMQ, що перенаправляє відхилені/протухлі повідомлення в інший exchange; також половина патерну відкладеної доставки TTL+DLX.',
+    },
+    seeAlso: ['DLQ', 'TTL'],
+  },
+  {
+    term: 'Poison message',
+    def: {
+      en: 'A message/job that fails every processing attempt (bad payload, bug). Bounded retries + DLQ contain it; unbounded retries turn it into a queue-wide outage.',
+      uk: 'Повідомлення/job, що фейлить кожну спробу обробки (битий payload, баг). Обмежені ретраї + DLQ його ізолюють; необмежені ретраї перетворюють на відмову всієї черги.',
+    },
+    seeAlso: ['DLQ', 'Retry'],
+  },
+  {
+    term: 'Backpressure',
+    def: {
+      en: 'Resistance a system pushes back on producers when consumers lag (bounded queues, watermarks, pausing the pacer) — the alternative is unbounded memory and collapse.',
+      uk: 'Опір, який система тисне назад на producers, коли consumers відстають (обмежені черги, watermarks, пауза pacer’а), — альтернатива це необмежена памʼять і колапс.',
+    },
+    seeAlso: ['Pacer'],
+  },
+  {
+    term: 'Traffic class',
+    def: {
+      en: 'A group of messages sharing SLA and reliability semantics (transactional vs marketing). Classes share budgets but never queues, retries or pause switches.',
+      uk: 'Група повідомлень зі спільними SLA і семантикою надійності (транзакційні проти маркетингових). Класи ділять бюджети, але ніколи — черги, ретраї чи перемикачі паузи.',
+    },
+    seeAlso: ['Priority', 'OTP'],
+  },
+  {
+    term: 'Multi-tenancy',
+    def: {
+      en: 'One platform serving many isolated customers (~200 here). Every design must answer: which resources are per-tenant (bots) and which are shared with fairness (the SMS pipe).',
+      uk: 'Одна платформа для багатьох ізольованих клієнтів (~200 тут). Кожен дизайн має відповісти: які ресурси per-tenant (боти), а які спільні з чесністю (SMS-труба).',
+    },
+    seeAlso: ['Noisy neighbor'],
+  },
+  {
+    term: 'Noisy neighbor',
+    def: {
+      en: 'A tenant whose load degrades others on a shared resource. Cured by isolation (per-tenant budgets) or arbitration (weighted round-robin on the shared SMS rate).',
+      uk: 'Tenant, чиє навантаження деградує інших на спільному ресурсі. Лікується ізоляцією (per-tenant бюджети) або арбітражем (зважений round-robin на спільному темпі SMS).',
+    },
+    seeAlso: ['Multi-tenancy', 'Rate limit'],
+  },
+  {
+    term: 'Source of truth',
+    def: {
+      en: 'The single store whose contents win every disagreement (PG here). Queues, caches, counters and search indexes are projections — rebuildable from it, never authoritative.',
+      uk: 'Єдине сховище, чий вміст виграє будь-яку суперечку (тут PG). Черги, кеші, лічильники і пошукові індекси — проєкції: відбудовувані з нього, ніколи не авторитетні.',
+    },
+    seeAlso: ['Durability', 'Derived store'],
+  },
+  {
+    term: 'Derived store',
+    def: {
+      en: 'A specialized projection of the source of truth (search index, aggregates, ML feed). Loss = rebuild, not restore — which licenses cheaper durability and aggressive schemas.',
+      uk: 'Спеціалізована проєкція source of truth (пошуковий index, агрегати, ML-фід). Втрата = rebuild, а не restore — що дозволяє дешевшу durability і агресивні схеми.',
+    },
+    seeAlso: ['Source of truth'],
+  },
+  {
+    term: 'Outbox pattern',
+    def: {
+      en: 'Writing "what must be published" into a table in the SAME transaction as the state change, with a relay publishing it later — closes the dual-write gap between DB and broker.',
+      uk: 'Запис «що треба опублікувати» в таблицю в ТІЙ САМІЙ транзакції, що й зміна стану, з relay, який публікує пізніше, — закриває розрив dual-write між БД і брокером.',
+    },
+    seeAlso: ['CDC', 'Source of truth'],
+  },
+  {
+    term: 'CDC',
+    def: {
+      en: 'Change Data Capture — streaming a database’s change log (e.g. PG logical replication → Debezium) to downstream consumers; the heavier sibling of the outbox pattern.',
+      uk: 'Change Data Capture — стрімінг журналу змін БД (напр., logical replication PG → Debezium) до споживачів нижче за течією; важчий родич патерну outbox.',
+    },
+    seeAlso: ['Outbox pattern'],
+  },
+  {
+    term: 'Partitioning (PG)',
+    def: {
+      en: 'Splitting one logical table into physical chunks (here: attempts by month). Retention becomes DROP PARTITION; the planner prunes untouched months from queries.',
+      uk: 'Поділ однієї логічної таблиці на фізичні шматки (тут: attempts по місяцях). Retention стає DROP PARTITION; planner відсікає незачеплені місяці з запитів.',
+    },
+    seeAlso: ['Retention'],
+  },
+  {
+    term: 'Partition (Kafka)',
+    def: {
+      en: 'The unit of ordering and parallelism in a topic: strict order inside a partition, none across. Choosing the partition key (dialog_id in Task 2) IS choosing your ordering guarantee.',
+      uk: 'Одиниця порядку і паралелізму в топіку: строгий порядок усередині партиції, жодного між ними. Вибір ключа партиції (dialog_id у задачі 2) І Є вибором вашої гарантії порядку.',
+    },
+    seeAlso: ['Offset', 'Consumer group'],
+  },
+  {
+    term: 'Offset',
+    def: {
+      en: 'A consumer group’s bookmark in a partition. Committed by the reader, not the broker — which is why replay is just seeking the bookmark backwards.',
+      uk: 'Закладка consumer group у партиції. Комітиться читачем, а не брокером — саме тому replay це просто перемотка закладки назад.',
+    },
+    seeAlso: ['Consumer group', 'Replay', 'Checkpoint'],
+  },
+  {
+    term: 'Consumer group',
+    def: {
+      en: 'A named set of consumers sharing one bookmark over a topic; partitions are divided among members. Independent groups read the same log independently — the mechanism behind Task 2’s four consumers.',
+      uk: 'Іменований набір consumers зі спільною закладкою по топіку; партиції діляться між учасниками. Незалежні групи читають той самий лог незалежно — механізм чотирьох споживачів задачі 2.',
+    },
+    seeAlso: ['Offset', 'Partition (Kafka)'],
+  },
+  {
+    term: 'Replay',
+    def: {
+      en: 'Re-reading already-consumed history (offset rewind, a fresh consumer group) to recompute derived results — Task 2’s hard requirement for re-scoring 30 days without stopping live.',
+      uk: 'Повторне читання вже спожитої історії (перемотка offset, свіжа consumer group) для перерахунку похідних результатів — тверда вимога задачі 2: перескорити 30 днів без зупинки live.',
+    },
+    seeAlso: ['Offset', 'Event log'],
+  },
+  {
+    term: 'Event log',
+    def: {
+      en: 'An append-only, ordered, retained record of facts ("message.received") that consumers read at their own pace. Kafka’s model — memory, where a queue is delivery.',
+      uk: 'Append-only, упорядкований, збережуваний запис фактів («message.received»), який consumers читають у власному темпі. Модель Kafka — памʼять, тоді як черга — доставка.',
+    },
+    seeAlso: ['Replay', 'Partition (Kafka)'],
+  },
+  {
+    term: 'TTL',
+    def: {
+      en: 'Time To Live — an expiry attached to data or messages: a 5-minute booking hold in Redis, per-queue message expiry in RabbitMQ, cache entry lifetimes.',
+      uk: 'Time To Live — термін життя даних чи повідомлень: 5-хвилинний hold броні в Redis, expiry повідомлень у черзі RabbitMQ, життя записів кешу.',
+    },
+    seeAlso: ['Hold', 'DLX'],
+  },
+  {
+    term: 'Hold',
+    def: {
+      en: 'A short-lived exclusive reservation (slot held 5 min while the buyer confirms) that auto-expires if not converted — optimistic UX backed by a TTL, not a lock held open.',
+      uk: 'Короткочасна ексклюзивна резервація (слот тримається 5 хв, поки покупець підтверджує), що само-спливає без підтвердження, — оптимістичний UX на TTL, а не відкрито висячий lock.',
+    },
+    seeAlso: ['TTL'],
+  },
+  {
+    term: 'WAL',
+    def: {
+      en: 'Write-Ahead Log — PG appends every change here and fsyncs before acknowledging commit; the physical basis of durability and replication.',
+      uk: 'Write-Ahead Log — PG дописує сюди кожну зміну і робить fsync до підтвердження commit; фізична основа durability і реплікації.',
+    },
+    seeAlso: ['Durability'],
+  },
+  {
+    term: 'GDPR',
+    def: {
+      en: 'EU data-protection regulation. For design: personal data must be erasable on request within a deadline (≤ 30 days in Task 4) from every store it reached, including archives and exports.',
+      uk: 'Регламент ЄС про захист даних. Для дизайну: персональні дані мають бути стирані на запит у межах дедлайну (≤ 30 днів у задачі 4) з кожного сховища, куди дійшли, включно з архівами й експортами.',
+    },
+    seeAlso: ['PII', 'Compliance'],
+  },
+  {
+    term: 'PII',
+    def: {
+      en: 'Personally Identifiable Information (names, phones, message texts). Track where it flows: every copy — index, export, archive — is a place GDPR-delete must visit.',
+      uk: 'Personally Identifiable Information (імена, телефони, тексти повідомлень). Відстежуйте, куди вона тече: кожна копія — index, експорт, архів — це місце, куди мусить дійти GDPR-delete.',
+    },
+    seeAlso: ['GDPR'],
+  },
+  {
+    term: 'SSE / WebSocket',
+    def: {
+      en: 'Server push channels for the live dashboard (campaign progress, booking board). SSE is one-way and HTTP-simple; WebSocket is duplex — progress bars rarely need more than SSE.',
+      uk: 'Канали server push для живого дашборда (прогрес кампанії, дошка бронювань). SSE — односторонній і простий поверх HTTP; WebSocket — дуплексний. Progress bar рідко потребує більшого за SSE.',
+    },
+  },
+  {
+    term: 'Webhook',
+    def: {
+      en: 'A provider calling YOUR endpoint on events (delivery status, inbound message). Assume redelivery, disorder and duplicates: verify signatures, respond fast, apply idempotently.',
+      uk: 'Провайдер викликає ВАШ endpoint на подіях (статус доставки, вхідне повідомлення). Закладайтесь на редоставку, безлад і дублі: перевіряйте підписи, відповідайте швидко, застосовуйте ідемпотентно.',
+    },
+    seeAlso: ['Idempotency'],
+  },
+];

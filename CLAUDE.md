@@ -1,0 +1,118 @@
+# CLAUDE.md — `system-design-comprehensive-guide`
+
+> **Working guide and source of truth for every session in this repo. Read this file fully before
+> starting any session.** Update the *Status / progress log* (§14) at the end of each session.
+> See `../_standard/GUIDE-AUTHORING-STANDARD.md` for the cross‑guide rules this guide conforms to (Tier 1).
+
+## 1. Mission
+A deep, interactive, bilingual (EN/UA) guide to **system design through four real tasks** of one
+multi‑tenant messaging platform (retail domain): mass broadcasting on rate‑limited channels
+(queues), 100% AI quality control (event log / Kafka), slot booking under contention (pure ACID on
+PG+Redis), and 2 years of searchable dialog history (PG + OpenSearch + S3). Every task walks one
+skeleton — *requirements → entities → schema → data flow → deep dive → failures/scale →
+trade‑offs* — and the tooling track makes the reader **feel when which transport is honest**:
+browser sims in the guide + a runnable `_playground/` (docker-compose + NestJS). Audience: middle →
+senior engineers. Quality bar: the `../database guide` golden standard (PROJECT-BRIEF §0/§3).
+
+## 2. Stack & key decisions (with why)
+- **Vite + React 19 + TypeScript (strict).** Static content, no runtime fetch — works offline, deploys anywhere.
+- **No router library** — a small custom **hash router** (`#/m/<module>/<topic>`, `#/map`, `#/decide`,
+  `#/mental-models`, `#/glossary`). Hash routing + `vite base:'./'` works under any Pages sub‑path.
+- **SSOT:** `src/data/concepts.ts` (thin aggregator + `stub()` for unauthored modules) +
+  `src/data/modules/*`. Pages render from data; never hand‑write page HTML.
+- **Bilingual at the data layer:** every human‑readable string is `Localized { en; uk }`.
+- **Figures and sims by key** via `lib/registry.tsx` (React.lazy). One component file per key.
+- **Meta layer:** `src/data/meta.ts` **derives** ModuleMeta at runtime from concepts (14 modules —
+  no codegen yet). When the guide grows, switch its internals to the generated meta split
+  (package.json `//meta-split`) without touching consumers.
+- **Shell provenance:** ported from `../database guide` in s1 (i18n, hash router, layout, module
+  renderer, glossary/mental‑models pages, theme). SRS/flashcards/quiz/interview stripped for now —
+  their routes render `ComingSoon`.
+- **Playground in‑repo:** `_playground/` holds docker-compose + NestJS stands (see PROJECT‑BRIEF §5);
+  excluded from eslint (`eslint.config.js` ignores) and not part of the Vite build.
+
+## 3. Repo layout (target)
+Standard §4.3 tree. Deviations: `components/pages/LandingPage.tsx` instead of a `map/` landscape;
+no `moduleContent.ts`/`meta.generated.ts` yet (runtime meta, see §2); `_playground/` at the root.
+
+## 4. Content / data model (the contract)
+**Section → Module → Topic → Block** (7 kinds: `prose · figure · sim · table · code · callout ·
+compare`). Contract in `src/data/types.ts` (template + `ModuleMeta`/`GlossaryEntry`/
+`MentalModelCard` extensions). Every module opens with **mental model + key points** and closes
+with **pitfalls** + optional **interview Q&A**. Stub modules have `topics: []` and render the
+roadmap note.
+
+## 5. Curriculum
+Six sections at a glance — **I** Platform & method (M1–M2) · **II** Task 1 Smart Broadcasting
+(M3–M5, ✅ s1 golden chapter) · **III** Task 2 AI QC event log (M6–M8) · **IV** Task 3 slot booking
+(M9–M10) · **V** Task 4 dialog history & search (M11–M12) · **VI** Feel the tools (M13–M14).
+Full map with topics: `CURRICULUM.md` (authoritative).
+
+## 6. Signature interactives + diagram‑first baseline
+~5 signature sims: `dispatch-pacing` ✅ (M4) · `consumer-groups` (M7) · `slot-race` (M9) ·
+`outbox-indexer` (M12) · `transport-picker` (`#/decide`, M13). Each sim: **pure engine in
+`src/lib/*` + `scripts/test-<name>.ts` golden test**, deterministic (no randomness), play/pause/step,
+`prefers-reduced-motion` step‑only fallback, ARIA + live region. Diagrams: crisp SVG components in
+`components/figures/*` with CSS‑var colors.
+
+## 7. Theme / brand
+Dark editorial (tokens ported from the database guide); fonts **Fraunces** (display) · **Inter** ·
+**JetBrains Mono**. Section accents: `--c-query` (I) · `--accent` (II) · `--c-dist` (III) ·
+`--c-commit` (IV) · `--c-analytics` (V) · `--c-storage` (VI). Storage keys are `sdguide.*`.
+
+## 8. Internationalization
+**Author EN first, UA second.** Keep **ALL technical terms English** in UA (queue, log, offset,
+token bucket, at-least-once, outbox, DLQ…). Translate only explanation/analogy. Runtime toggle in
+the top bar; `i18n/` holds the provider + `useLang` + ui strings.
+
+## 9. Deliverables
+The web guide (primary) · bilingual `README.md` · this `CLAUDE.md` · `CURRICULUM.md` ·
+`_playground/` stands (s2+). Deferred: study tools, PDF pack, meta code‑split.
+
+## 10. Conventions
+- TypeScript **strict** + `noUnusedLocals/Parameters`; **ESLint clean** (build fails otherwise).
+- Content edited **only** in `src/data/*`; never hand‑edit rendered output.
+- Every non‑trivial product claim verifiable — fill `sources`; **web‑search to confirm**
+  version‑sensitive facts. Task‑brief numbers are requirements, cited as such.
+- Each session ends with the verification gate (`npm run verify`) + a fact spot‑check.
+- **User working rules (every session):** (1) specific not generic; (2) brief "why"; (3) describe
+  change + why **before** doing it; (4) mark edits `// CHANGED (s<N>):`; (5) lint‑aware;
+  (6) reliability/security/best‑practice first; (7) ask when unclear; (8) don't just agree —
+  challenge wrong/partial reasoning.
+- **Session summary (end of EVERY session):** (1) what was done; (2) suggested **branch name**
+  (`sN-short-topic`) + **commit message** + short description; (3) challenges/questions.
+
+## 11. Deploy
+GitHub Pages via Actions (`.github/workflows/deploy.yml`): typecheck → lint → check:data → test →
+smoke → build → upload `dist` → deploy. `concurrency: cancel-in-progress: false`. `vite base:'./'`
++ `public/.nojekyll`. **Agent sessions never push** — the owner creates the GitHub repo
+(`Endorrfin/system-design-comprehensive-guide`), commits and deploys.
+
+## 12. Gotchas / constraints
+- Linux sandbox **blocks `unlink`** → build/verify in a **scratch copy** (e.g. `outputs/sdg-verify`),
+  or `--outDir dist-sN`. Don't run git against the live repo from the sandbox. Owner runs
+  `npm install` locally (darwin‑arm64).
+- `_playground/` is outside the SPA toolchain: eslint ignores it; don't import from it in `src/`.
+- The smoke shim's `localStorage.getItem` returns the current lang for ANY key — guide code must
+  tolerate garbage in storage reads (all loaders try/catch + validate).
+- Sidebar/TopBar assume `Section.title` (template contract), not `name` (database guide's field).
+
+## 13. Session roadmap
+s1 ✅ scaffold + shell port + Section II golden (M3–M5 + dispatch-pacing + 2 figures + glossary 50) →
+s2 `_playground/` stands 01–03 (BullMQ/RabbitMQ/Kafka) + M14 draft → s3 Section III (M6–M8) +
+consumer-groups sim → s4 Section IV (M9–M10) + slot-race sim + stand 04 → s5 Section V (M11–M12) +
+outbox-indexer sim + stand 05 → s6 Section VI (M13 + Transport Picker) + Section I (M1–M2) + polish.
+
+## 14. Status / progress log
+- **s1 (2026-07-16)** — Scaffolded via guide-factory; ported the Tier‑1 shell from
+  `../database guide` (i18n, router, layout, module renderer, glossary/mental‑models, theme;
+  SRS/study tools stripped → ComingSoon). Authored the golden chapter **Section II / Task 1**:
+  M3 (model & schema), M4 ★ (dispatch pipeline + `dispatch-pacing` sim: pure engine
+  `lib/dispatchPacing.ts` + golden test, figures `broadcast-architecture` + `fallback-chain`),
+  M5 (failures/control/trade‑offs). Stubs M1–M2, M6–M14 (navigable skeleton). Glossary seeded with
+  50 bilingual terms; mental‑models gallery; LandingPage tasks grid. check:data locked to
+  6 sections / 14 modules + glossary integrity; smoke wired (A–D layers). Facts web‑verified
+  2026‑07‑16 (TG limits & paid broadcasts, Viber broadcast limits, BullMQ v5 limiter/priorities/
+  stalled/Pro groups, RabbitMQ 4.3 priorities + archived delay plugin, Kafka no delay/priority,
+  Redis 8, ioredis default + node-redis adapter). Verification: `npm run verify` green in scratch
+  copy (sandbox). Open items: owner `npm install` + first deploy; `_playground/` stands are s2.
