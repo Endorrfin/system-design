@@ -13,9 +13,8 @@ import { Inject } from '@nestjs/common';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
 import type { Redis } from 'ioredis';
-import { log, PROCESSED_SET, SEND_QUEUE, sleep } from '../shared';
+import { log, PROCESSED_SET, REDIS, SEND_QUEUE, sleep } from '../shared'; // CHANGED: REDIS from the leaf module, not worker.module (no import cycle → no TDZ)
 import type { SendJob } from '../shared';
-import { REDIS } from './worker.module';
 
 const PROVIDER_LATENCY_MS = 80; // pretend Telegram answers in ~80 ms
 

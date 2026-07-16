@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { LEVELS } from '../../data/meta'; // CHANGED (S19): lightweight meta (not concepts)
-import type { Level } from '../../data/types';
 import { useLang } from '../../i18n/lang';
 import { ui } from '../../i18n/ui';
 import { useAppState } from '../../lib/appState';
@@ -14,13 +12,6 @@ import {
 import { search } from '../../lib/search';
 import type { SearchKind, SearchResult } from '../../lib/search';
 import { cx } from '../../lib/utils';
-
-const LEVEL_LABEL: Record<Level, typeof ui.beginner> = {
-  beginner: ui.beginner,
-  middle: ui.middle,
-  senior: ui.senior,
-  staff: ui.staff,
-};
 
 const KIND_LABEL: Record<SearchKind, typeof ui.searchKindModule> = {
   module: ui.searchKindModule,
@@ -43,7 +34,7 @@ function highlight(title: string, match?: [number, number]) {
 
 export function TopBar() {
   const { lang, toggle, t } = useLang();
-  const { levelFilter, setLevelFilter, toggleSidebar, themeMode, setThemeMode } = useAppState();
+  const { toggleSidebar, themeMode, setThemeMode } = useAppState(); // CHANGED (s3): dropped levelFilter
   const [q, setQ] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [openResults, setOpenResults] = useState(false);
@@ -173,25 +164,8 @@ export function TopBar() {
           <a href={hrefDecide()}>{t(ui.decide)}</a>
         </nav>
 
-        <div className="levelseg" role="group" aria-label={t(ui.levelFilter)}>
-          <button
-            className={cx(levelFilter === 'all' && 'on')}
-            onClick={() => setLevelFilter('all')}
-          >
-            {t(ui.allLevels)}
-          </button>
-          {LEVELS.map((lv) => (
-            <button
-              key={lv}
-              className={cx('lvl', levelFilter === lv && 'on')}
-              data-level={lv}
-              onClick={() => setLevelFilter(lv)}
-              title={t(LEVEL_LABEL[lv])}
-            >
-              {t(LEVEL_LABEL[lv])}
-            </button>
-          ))}
-        </div>
+        {/* CHANGED (s3): level filter removed from the header — no Staff content in the plan and the
+            5-button segment wrapped the bar to a 2nd row. Level badges still render on cards/sidebar. */}
 
         <button
           className="langtoggle"

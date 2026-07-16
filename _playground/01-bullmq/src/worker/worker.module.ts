@@ -4,11 +4,8 @@
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { Redis } from 'ioredis';
-import { connection, SEND_QUEUE } from '../shared';
+import { connection, REDIS, SEND_QUEUE } from '../shared'; // CHANGED: token imported from the leaf module (breaks the import cycle)
 import { SendProcessor } from './send.processor';
-
-/** Explicit DI token for the side-effect Redis client (duplicate detector in the processor). */
-export const REDIS = 'REDIS';
 
 @Module({
   imports: [

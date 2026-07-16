@@ -42,9 +42,9 @@ Figures shipped with s1: `broadcast-architecture`, `fallback-chain`.
 ### Section III — Task 2 · AI QC on an event log (`s2-event-log`)
 | # | id | Module | Level | Topics (planned) | Sim | Status |
 |---|---|---|---|---|---|---|
-| 6 | `m6-event-log` | Why a log, not a queue | middle | queue-vs-log · four-independent-consumers · loss-vs-duplicates-here · topics-and-retention | — | ⬜ |
-| 7 | `m7-consumers-replay` | Partitions, consumer groups & 30‑day replay | senior | partition-key-is-ordering · consumer-groups-and-offsets · replay-without-stopping-live · lag-as-a-dashboard | ★ `consumer-groups` (planned) | ⬜ |
-| 8 | `m8-llm-pipeline` | The QC pipeline: LLM budget & backpressure | senior | scoring-within-15-min · cheap-vs-expensive-model-triage · batching-and-rate-limits · idempotent-scoring | — | ⬜ |
+| 6 | `m6-event-log` | Why a log, not a queue | middle | queue-vs-log · four-independent-consumers · loss-vs-duplicates-here · topics-and-retention | — | ✅ s3 |
+| 7 | `m7-consumers-replay` | Partitions, consumer groups & 30‑day replay | senior | partition-key-is-ordering · consumer-groups-and-offsets · replay-without-stopping-live · lag-as-a-dashboard | ★ `consumer-groups` | ✅ s3 |
+| 8 | `m8-llm-pipeline` | The QC pipeline: LLM budget & backpressure | senior | scoring-within-15-min · cheap-vs-expensive-model-triage · batching-and-rate-limits · idempotent-scoring | — | ✅ s3 |
 
 ### Section IV — Task 3 · Slot booking on ACID (`s3-booking`)
 | # | id | Module | Level | Topics (planned) | Sim | Status |
@@ -65,7 +65,7 @@ Figures shipped with s1: `broadcast-architecture`, `fallback-chain`.
 | 14 | `m14-playground` | The playground handbook | middle | how-to-run · bullmq-stand · rabbitmq-stand · kafka-stand · pg-redis-stand · opensearch-stand | — | 🟡 draft s2 (stands 01–03 topics authored; 04–05 topics are previews until s4/s5) |
 
 ## E. Totals & asset budget
-**6 sections · 14 modules · ~5 signature sims** (dispatch-pacing ✅, consumer-groups, slot-race,
+**6 sections · 14 modules · ~5 signature sims** (dispatch-pacing ✅, consumer-groups ✅, slot-race,
 outbox-indexer, transport-picker) · **~10 figures** (2 ✅). ~56 topics planned.
 
 ## F. Build order
@@ -73,7 +73,7 @@ outbox-indexer, transport-picker) · **~10 figures** (2 ✅). ~56 topics planned
    (M3–M5, `dispatch-pacing` sim + engine + golden test, 2 figures, glossary seed 50 terms).
 2. ✅ **s2:** `_playground/` stands 01–03 (BullMQ, RabbitMQ, Kafka: compose + scenarios + "What to
    feel" checklists) + M14 draft (4 topics authored, 2 previews) + 7 glossary terms — the "touch it" track.
-3. **s3:** Section III (M6–M8) + `consumer-groups` sim; playground stand 03 feeds the examples.
+3. ✅ **s3:** Section III (M6–M8 authored) + `consumer-groups` sim; playground stand 03 feeds the examples.
 4. **s4:** Section IV (M9–M10) + `slot-race` sim + playground stand 04 (pg-redis booking race).
 5. **s5:** Section V (M11–M12) + `outbox-indexer` sim + playground stand 05 (pg-opensearch-s3).
 6. **s6:** Section VI (M13 matrix + Transport Picker on `#/decide`), Section I (M1–M2), polish,
