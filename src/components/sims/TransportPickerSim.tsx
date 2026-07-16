@@ -142,6 +142,7 @@ function CandidateCard({ state, id, rank }: { state: PickState; id: Transport; r
   const isTop = rank === 0 && !out;
   return (
     <div
+      role="listitem"
       style={{
         border: `1.5px solid ${isTop && done ? 'var(--c-commit)' : 'var(--line)'}`,
         borderLeft: `4px solid ${color}`,
@@ -273,7 +274,7 @@ export function TransportPickerSim() {
           const cur = readReq(reqs, ctrl.key);
           const applied = AXES.indexOf(ctrl.axis) < state.step;
           return (
-            <div key={ctrl.axis}>
+            <div key={ctrl.axis} role="group" aria-label={t(AXIS_QUESTION[ctrl.axis])}>
               <div style={{ fontSize: '0.72rem', color: applied ? 'var(--tx)' : 'var(--tx3)', marginBottom: 3, display: 'flex', gap: 6, alignItems: 'baseline' }}>
                 <span className="mono" style={{ color: 'var(--tx3)' }}>{String(AXES.indexOf(ctrl.axis) + 1).padStart(2, '0')}</span>
                 {t(AXIS_QUESTION[ctrl.axis])}
@@ -318,7 +319,7 @@ export function TransportPickerSim() {
       </div>
 
       {/* ranking */}
-      <div style={{ marginBottom: 8 }}>
+      <div role="list" aria-label="Transport ranking" style={{ marginBottom: 8 }}>
         {order.map((c, i) => (
           <CandidateCard key={c.id} state={state} id={c.id} rank={i} />
         ))}
