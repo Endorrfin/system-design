@@ -1,1 +1,1 @@
-{"root":["./vite.config.ts","./scripts/check-data.ts","./scripts/run-tests.ts","./scripts/smoke.ts","./scripts/test-consumer-groups.ts","./scripts/test-dispatch-pacing.ts"],"version":"6.0.3"}
+{"root":["./vite.config.ts","./scripts/check-data.ts","./scripts/run-tests.ts","./scripts/smoke.ts","./scripts/test-consumer-groups.ts","./scripts/test-dispatch-pacing.ts","./scripts/test-slot-race.ts"],"version":"6.0.3"}

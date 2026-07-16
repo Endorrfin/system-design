@@ -1,0 +1,30 @@
+{
+  "name": "sdg-playground-04-pg-redis",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Feel pure ACID: one hot slot vs N concurrent buyers — naive check-then-insert overbooks; a partial UNIQUE constraint, SELECT FOR UPDATE and pg_advisory_xact_lock each admit exactly one; hold with TTL auto-expire + reclaim; Redis as a ≤300ms read cache. PG + Redis, no NoSQL. Feeds guide modules M9-M10.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "up": "docker compose up -d --wait",
+    "down": "docker compose down -v",
+    "setup": "tsx src/00-setup.ts",
+    "s01": "tsx src/01-naive-doublebook.ts",
+    "s02": "tsx src/02-constraint.ts",
+    "s03": "tsx src/03-for-update.ts",
+    "s04": "tsx src/04-advisory.ts",
+    "s05": "tsx src/05-hold-ttl.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "//deps": "node-postgres (pg) 8.22.x + ioredis 5.11.x — both pure-JS, arm64-agnostic, current 2026. Deliberately NO ORM and NO NestJS: the whole point is to SEE the raw SQL — ON CONFLICT, FOR UPDATE, advisory locks — that a query builder would hide. Redis is a cache + TTL sweep helper here, never the source of truth.",
+  "dependencies": {
+    "pg": "^8.22.0",
+    "ioredis": "^5.11.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.23.1",
+    "typescript": "^6.0.0"
+  }
+}

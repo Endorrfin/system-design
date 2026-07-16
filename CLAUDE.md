@@ -44,12 +44,12 @@ roadmap note.
 
 ## 5. Curriculum
 Six sections at a glance — **I** Platform & method (M1–M2) · **II** Task 1 Smart Broadcasting
-(M3–M5, ✅ s1 golden chapter) · **III** Task 2 AI QC event log (M6–M8) · **IV** Task 3 slot booking
-(M9–M10) · **V** Task 4 dialog history & search (M11–M12) · **VI** Feel the tools (M13–M14).
+(M3–M5, ✅ s1 golden chapter) · **III** Task 2 AI QC event log (M6–M8, ✅ s3) · **IV** Task 3 slot booking
+(M9–M10, ✅ s4) · **V** Task 4 dialog history & search (M11–M12) · **VI** Feel the tools (M13–M14).
 Full map with topics: `CURRICULUM.md` (authoritative).
 
 ## 6. Signature interactives + diagram‑first baseline
-~5 signature sims: `dispatch-pacing` ✅ (M4) · `consumer-groups` (M7) · `slot-race` (M9) ·
+~5 signature sims: `dispatch-pacing` ✅ (M4) · `consumer-groups` ✅ (M7) · `slot-race` ✅ (M9) ·
 `outbox-indexer` (M12) · `transport-picker` (`#/decide`, M13). Each sim: **pure engine in
 `src/lib/*` + `scripts/test-<name>.ts` golden test**, deterministic (no randomness), play/pause/step,
 `prefers-reduced-motion` step‑only fallback, ARIA + live region. Diagrams: crisp SVG components in
@@ -102,9 +102,9 @@ smoke → build → upload `dist` → deploy. `concurrency: cancel-in-progress: 
 
 ## 13. Session roadmap
 s1 ✅ scaffold + shell port + Section II golden (M3–M5 + dispatch-pacing + 2 figures + glossary 50) →
-s2 ✅ `_playground/` stands 01–03 (BullMQ/RabbitMQ/Kafka) + M14 draft → s3 Section III (M6–M8) +
-consumer-groups sim → s4 Section IV (M9–M10) + slot-race sim + stand 04 → s5 Section V (M11–M12) +
-outbox-indexer sim + stand 05 → s6 Section VI (M13 + Transport Picker) + Section I (M1–M2) + polish.
+s2 ✅ `_playground/` stands 01–03 (BullMQ/RabbitMQ/Kafka) + M14 draft → s3 ✅ Section III (M6–M8) +
+consumer-groups sim → s4 ✅ Section IV (M9–M10) + slot-race sim + stand 04 → **s5 (next)** Section V
+(M11–M12) + outbox-indexer sim + stand 05 → s6 Section VI (M13 + Transport Picker) + Section I (M1–M2) + polish.
 
 ## 14. Status / progress log
 - **s1 (2026-07-16)** — Scaffolded via guide-factory; ported the Tier‑1 shell from
@@ -137,3 +137,25 @@ outbox-indexer sim + stand 05 → s6 Section VI (M13 + Transport Picker) + Secti
   downloads 403-blocked there; prebuilt `linux-glibc-arm64`/darwin binaries exist for the owner).
   Open items: owner runs the stands with real Docker (runtime not executable in sandbox); stands
   04–05 in s4/s5.
+- **s3 (2026-07-16)** — Authored **Section III / Task 2** (AI QC on an event log): M6 (why a log, not
+  a queue), M7 ★ (partitions, consumer groups & 30-day replay + `consumer-groups` sim: pure engine
+  `lib/consumerGroups.ts` + golden test — key→partition order, fan-out across / competition within,
+  lag & replay), M8 (LLM budget & backpressure). Stubs M6–M8 → authored in `concepts.ts`. Facts
+  web-verified (Kafka 4.0 KRaft, KIP-848 rebalance GA, murmur2 partitioner, `__consumer_offsets`).
+  Verification: `npm run verify` green in scratch. (This log entry backfilled in s4.)
+- **s4 (2026-07-16)** — Authored **Section IV / Task 3** (slot booking on ACID): M9 ★ (one slot, one
+  buyer — schema & the partial UNIQUE index, why check-then-insert TOCTOU-overbooks, constraint vs
+  `FOR UPDATE` vs advisory, the ≤300 ms cached slot list + `slot-race` sim: pure engine
+  `lib/slotRace.ts` + golden test — naive overbooks, three safe strategies each admit exactly one
+  winner, optimistic-vs-pessimistic blocking, conservation), M10 (the 5-min hold as a row + TTL,
+  sweeper + reclaim-on-conflict, reminders reusing Task A outbound, and "why no Kafka here" —
+  deliberate simplicity). Two figures: `booking-architecture` (the small stack) + `slot-states` (the
+  lifecycle). +12 glossary terms (ACID, Optimistic/Pessimistic, Unique/Exclusion constraint, Advisory
+  lock, Row lock, SKIP LOCKED, TOCTOU, Write skew, Isolation level, Sweeper). Playground **stand
+  04-pg-redis** (postgres:18-alpine + redis:8-alpine; plain `pg` 8.22 + `ioredis` 5.11; scenarios:
+  naive double-book, constraint, FOR UPDATE, advisory, hold-TTL + sweeper + Redis cache). Facts
+  web-verified 2026-07-16 (PostgreSQL 18.4 current / 19 beta; ON CONFLICT partial-index inference,
+  row+advisory locks, SKIP LOCKED/NOWAIT, SSI; pg 8.22 / ioredis 5.11). Verification: guide
+  `npm run verify` green in scratch (build emits SlotRaceSim/BookingArchitecture/SlotStates chunks);
+  stand 04 `tsc --noEmit` green (installed `--ignore-scripts` in sandbox). Open items: owner runs
+  stand 04 with real Docker; Section V (M11–M12) + outbox-indexer + stand 05 in s5.
