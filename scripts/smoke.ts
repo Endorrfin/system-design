@@ -71,12 +71,15 @@ const SIM_CANARIES: Record<string, string[]> = {
   DispatchPacingSim: ['Telegram', 'OTP'],
   ConsumerGroupsSim: ['P0', 'qc-live'], // CHANGED (s3): technical canaries (stay English in both langs)
   SlotRaceSim: ['B0', 'FOR UPDATE'], // CHANGED (s4): technical canaries (stay English in both langs)
+  OutboxIndexerSim: ['OpenSearch', 'outbox'], // CHANGED (s5): ★ M12 canaries (stay English in both langs)
 };
 const FIG_CANARIES: Record<string, string[]> = {
   BroadcastArchitecture: ['PostgreSQL', 'Pacer'],
   FallbackChain: ['Telegram', 'permanent'],
   BookingArchitecture: ['PostgreSQL', 'Redis'], // CHANGED (s4)
   SlotStates: ['HELD', 'BOOKED'], // CHANGED (s4)
+  HistoryArchitecture: ['PostgreSQL', 'OpenSearch', 'S3'], // CHANGED (s5)
+  SearchTiering: ['HOT', 'COLD'], // CHANGED (s5)
 };
 
 async function main(): Promise<void> {

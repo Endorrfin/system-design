@@ -1,0 +1,75 @@
+# 05-pg-opensearch-s3 — the SOURCE OF TRUTH and its two projections, side by side.
+# Postgres holds the messages (durable, authoritative). OpenSearch is a REBUILDABLE search index.
+# MinIO is the S3 API locally (attachments + exports). The whole stand exists to make you feel that
+# the two projections are disposable — you can delete and rebuild them; you can never do that to PG.
+#
+# `npm run up` waits for all three healthchecks; `npm run down` (down -v) wipes every named volume.
+services:
+  postgres:
+    image: postgres:18-alpine # PostgreSQL 18 (current stable, 2026), arm64 OK — the source of truth
+    container_name: sdg-05-postgres
+    environment:
+      POSTGRES_USER: history
+      POSTGRES_PASSWORD: history
+      POSTGRES_DB: history
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U history -d history']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  opensearch:
+    image: opensearchproject/opensearch:3.7.0 # OpenSearch 3.x — the search PROJECTION, rebuildable
+    container_name: sdg-05-opensearch
+    environment:
+      # Single-node dev cluster. Security plugin OFF → plain HTTP on :9200, no TLS/auth.
+      # (Since 2.12 the security plugin demands OPENSEARCH_INITIAL_ADMIN_PASSWORD; disabling it
+      #  sidesteps that for a throwaway demo. NEVER do this in production — see the README warning.)
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - bootstrap.memory_lock=true
+      - 'OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g'
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - '9200:9200'
+    volumes:
+      - osdata:/usr/share/opensearch/data
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -sf http://localhost:9200/_cluster/health || exit 1']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  minio:
+    image: minio/minio:RELEASE.2025-10-15T17-29-55Z # S3-compatible object store (community repo archived Apr 2026)
+    container_name: sdg-05-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - '9000:9000' # S3 API
+      - '9001:9001' # web console
+    volumes:
+      - miniodata:/data
+    # `mc` is bundled in the server image now; curl was removed (minio/minio#18371) — use `mc ready`.
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  osdata:
+  miniodata:

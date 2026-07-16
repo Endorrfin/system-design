@@ -16,17 +16,18 @@ hero simulators.
     never waits, pause in ≤ 30 s, and why a duplicate is worse than a loss *(golden chapter, live)*;
   - **Task 2 · AI QC** — 100% of dialogs scored by an LLM over a Kafka event log with 30-day replay *(live)*;
   - **Task 3 · Slot booking** — one hot slot, dozens of concurrent buyers, pure ACID on PG+Redis *(live)*;
-  - **Task 4 · Dialog history** — 2 years, full-text search (PG + OpenSearch + S3), exports, GDPR.
-- **★ Signature interactives** — three simulators ship now: `dispatch-pacing` (per-channel token
+  - **Task 4 · Dialog history** — 2 years, full-text search (PG + OpenSearch + S3), exports, GDPR *(live)*.
+- **★ Signature interactives** — four simulators ship now: `dispatch-pacing` (per-channel token
   budgets, preempting OTP, crash under at-most-once vs at-least-once), `consumer-groups` (partitions,
-  fan-out, rebalance, lag & replay), and `slot-race` (naive overbook vs unique constraint vs
-  FOR UPDATE/advisory on one hot slot).
+  fan-out, rebalance, lag & replay), `slot-race` (naive overbook vs unique constraint vs
+  FOR UPDATE/advisory on one hot slot), and `outbox-indexer` (transactional outbox → indexer lag,
+  idempotent re-index, and rebuild-with-alias-swap for a disposable OpenSearch projection).
 - **Bilingual** at the data layer — every string is `{ en, uk }`; technical terms stay English in both.
 - Tasks-overview landing, collapsible sidebar, global search, a level filter, a mental-models
-  gallery, a 69-term glossary.
+  gallery, an 82-term glossary.
 - **`_playground/`** — runnable docker-compose + TypeScript stands to touch what the guide teaches:
-  **01-bullmq, 02-rabbitmq, 03-kafka, 04-pg-redis ship now**; 05 PG+OpenSearch+S3 arrives with
-  Section V (s5). Each stand has a "What to feel" checklist.
+  **all five ship now — 01-bullmq, 02-rabbitmq, 03-kafka, 04-pg-redis, 05-pg-opensearch-s3**. Each
+  stand has a "What to feel" checklist.
 
 ## Tech
 Vite + React 19 + TypeScript (strict). No router library — a tiny hash router (`#/m/<module>/<topic>`) +
@@ -59,7 +60,7 @@ src/
   lib/         hashRouter · search · registry (sims + figures) · dispatchPacing engine · appState
   components/  layout/ · module/ · pages/ · sims/ · figures/
 scripts/       check-data.ts · run-tests.ts · smoke.ts · test-dispatch-pacing.ts
-_playground/   docker-compose + TS stands: 01-bullmq · 02-rabbitmq · 03-kafka (✅ s2) · 04–05 (s4/s5)
+_playground/   docker-compose + TS stands: 01-bullmq · 02-rabbitmq · 03-kafka (s2) · 04-pg-redis (s4) · 05-pg-opensearch-s3 (s5) — all ✅
 ```
 
 ## Adding content
@@ -68,9 +69,10 @@ key, and register new widgets in `src/lib/registry.tsx`. Author EN first, UA sec
 `npm run verify`.
 
 ## Status
-s1 delivered: scaffold + shell + **Section II (Task 1) complete** with the `dispatch-pacing`
-simulator, 2 figures and a 50-term glossary; remaining sections are navigable stubs authored in
-subsequent sessions (see `CURRICULUM.md` §F).
+Sections **II–V (Tasks 1–4) authored** (M3–M12) with four hero simulators (`dispatch-pacing`,
+`consumer-groups`, `slot-race`, `outbox-indexer`), six figures, an 82-term glossary, and all five
+`_playground/` stands (01–05). Section I (M1–M2) and Section VI's Transport Picker (M13) remain
+navigable stubs for s6 (see `CURRICULUM.md` §F).
 
 ---
 
@@ -89,12 +91,12 @@ models і hero-симулятори.
 черги, пауза ≤ 30 с, і чому дубль гірший за втрату *(golden-розділ, уже живий)*; **Задача 2 · AI
 QC** — 100% діалогів через Kafka-лог із replay за 30 днів; **Задача 3 · Бронювання слотів** —
 гарячий слот під конкуренцією, чистий ACID на PG+Redis; **Задача 4 · Історія діалогів** — 2 роки,
-повнотекстовий пошук (PG + OpenSearch + S3), експорти, GDPR. **★ Signature-інтерактиви** — симулятор
-`dispatch-pacing` уже в гайді. **Двомовність** на шарі даних; технічні терміни лишаються
-англійською. Landing-огляд задач, sidebar, глобальний пошук, фільтр рівня, галерея mental models,
-глосарій на 50 термінів. **`_playground/`** — запускабельні docker-compose + TS
-стенди: **01-bullmq, 02-rabbitmq, 03-kafka вже готові (s2)**; 04 PG+Redis і 05 PG+OpenSearch+S3
-вийдуть зі своїми розділами (s4/s5). У кожного стенда — чекліст «What to feel».
+повнотекстовий пошук (PG + OpenSearch + S3), експорти, GDPR *(готово)*. **★ Signature-інтерактиви** —
+чотири симулятори вже в гайді: `dispatch-pacing`, `consumer-groups`, `slot-race`, `outbox-indexer`.
+**Двомовність** на шарі даних; технічні терміни лишаються англійською. Landing-огляд задач, sidebar,
+глобальний пошук, фільтр рівня, галерея mental models, глосарій на 82 терміни. **`_playground/`** —
+запускабельні docker-compose + TS стенди: **усі пʼять уже готові — 01-bullmq, 02-rabbitmq, 03-kafka,
+04-pg-redis, 05-pg-opensearch-s3**. У кожного стенда — чекліст «What to feel».
 
 ## Стек
 Vite + React 19 + TypeScript (strict). Без router-бібліотеки — крихітний hash router + `vite

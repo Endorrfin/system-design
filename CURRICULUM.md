@@ -57,18 +57,20 @@ Figures shipped with s4: `booking-architecture`, `slot-states`.
 ### Section V — Task 4 · Search over 2 years of dialogs (`s4-history`)
 | # | id | Module | Level | Topics (planned) | Sim | Status |
 |---|---|---|---|---|---|---|
-| 11 | `m11-history-derived` | Source of truth vs derived search store | senior | pg-fulltext-ceiling · opensearch-as-projection · tenant-isolation-and-noisy-neighbor · query-shapes-and-facets | — | ⬜ |
-| 12 | `m12-history-sync-gdpr` | Outbox sync, tiering, exports & GDPR‑delete | senior | outbox-vs-cdc · index-lag-and-rebuild · hot-warm-cold-tiering · async-exports · gdpr-delete-everywhere | ★ `outbox-indexer` (planned) | ⬜ |
+| 11 | `m11-history-derived` | Source of truth vs derived search store | senior | pg-fulltext-ceiling · opensearch-as-projection · tenant-isolation-and-noisy-neighbor · query-shapes-and-facets | `history-architecture` fig | ✅ s5 |
+| 12 | `m12-history-sync-gdpr` | Outbox sync, tiering, exports & GDPR‑delete | senior | outbox-vs-cdc · index-lag-and-rebuild · hot-warm-cold-tiering · async-exports · gdpr-delete-everywhere | ★ `outbox-indexer` | ✅ s5 |
+
+Figures shipped with s5: `history-architecture`, `search-tiering`.
 
 ### Section VI — Feel the tools (`s5-tooling`)
 | # | id | Module | Level | Topics (planned) | Sim | Status |
 |---|---|---|---|---|---|---|
 | 13 | `m13-transport-matrix` | Queue vs broker vs log: the decision matrix | middle | what-is-the-message · the-matrix · pg-redis-is-often-enough · when-nosql-earns-its-place | `transport-picker` (decide page) | ⬜ |
-| 14 | `m14-playground` | The playground handbook | middle | how-to-run · bullmq-stand · rabbitmq-stand · kafka-stand · pg-redis-stand · opensearch-stand | — | 🟡 draft s2 (stands 01–03 topics authored; 04–05 topics are previews until s4/s5) |
+| 14 | `m14-playground` | The playground handbook | middle | how-to-run · bullmq-stand · rabbitmq-stand · kafka-stand · pg-redis-stand · opensearch-stand | — | ✅ handbook (all 5 stands live; topics 5–6 flipped s5) |
 
 ## E. Totals & asset budget
 **6 sections · 14 modules · ~5 signature sims** (dispatch-pacing ✅, consumer-groups ✅, slot-race ✅,
-outbox-indexer, transport-picker) · **~10 figures** (4 ✅). ~56 topics planned.
+outbox-indexer ✅, transport-picker) · **~10 figures** (6 ✅). ~56 topics planned.
 
 ## F. Build order
 1. ✅ **s1 (this session):** scaffold + shell port + golden chapter = Section II complete
@@ -78,6 +80,8 @@ outbox-indexer, transport-picker) · **~10 figures** (4 ✅). ~56 topics planned
 3. ✅ **s3:** Section III (M6–M8 authored) + `consumer-groups` sim; playground stand 03 feeds the examples.
 4. ✅ **s4:** Section IV (M9–M10 authored) + `slot-race` sim + `booking-architecture`/`slot-states`
    figures + playground stand 04 (pg-redis booking race) + 12 glossary terms.
-5. **s5 (next):** Section V (M11–M12) + `outbox-indexer` sim + playground stand 05 (pg-opensearch-s3).
-6. **s6:** Section VI (M13 matrix + Transport Picker on `#/decide`), Section I (M1–M2), polish,
+5. ✅ **s5:** Section V (M11–M12 authored) + `outbox-indexer` sim (+ engine + golden test) +
+   `history-architecture`/`search-tiering` figures + playground stand 05 (pg-opensearch-s3) + 13
+   glossary terms + M14 topics 5–6 flipped to live.
+6. **s6 (next):** Section VI (M13 matrix + Transport Picker on `#/decide`), Section I (M1–M2), polish,
    study tools (flashcards/quiz/interview) if desired, meta split when bundle size warrants.

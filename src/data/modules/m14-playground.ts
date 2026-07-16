@@ -1,8 +1,8 @@
 import type { Module } from '../types';
 
 /*
- * M14 · The playground handbook (Section VI, part 2 of 2). DRAFT (s2): stands 01–03 are live,
- * topics 5–6 are honest previews until s4/s5 ship stands 04–05.
+ * M14 · The playground handbook (Section VI, part 2 of 2). CHANGED (s5): all five stands are live —
+ * topics 5–6 flipped from previews to the shipped 04-pg-redis (s4) and 05-pg-opensearch-s3 (s5).
  * Facts web-verified 2026-07-16 (see `sources`): BullMQ 5.80.x priority/stalled semantics;
  * RabbitMQ 4.3 strict 32-level quorum priorities (default band 4, x-max-priority classic-only),
  * quorum x-delivery-limit default 20 since 4.0; Kafka 4.x KRaft-only + KIP-896 protocol removals;
@@ -71,17 +71,17 @@ export const m14: Module = {
             ],
             [
               { en: '04-pg-redis', uk: '04-pg-redis' },
-              { en: 'PostgreSQL 16 + Redis 8 — the booking race', uk: 'PostgreSQL 16 + Redis 8 — гонка бронювань' },
-              { en: '—', uk: '—' },
+              { en: 'postgres:18 + redis:8 — the booking race', uk: 'postgres:18 + redis:8 — гонка бронювань' },
+              { en: '5432 · 6379', uk: '5432 · 6379' },
               { en: 'M9–M10', uk: 'M9–M10' },
-              { en: '🔜 s4', uk: '🔜 s4' },
+              { en: '✅ ready (s4)', uk: '✅ готовий (s4)' }, // CHANGED (s5): stand 04 shipped in s4
             ],
             [
               { en: '05-pg-opensearch-s3', uk: '05-pg-opensearch-s3' },
-              { en: 'PostgreSQL 16 + OpenSearch + MinIO', uk: 'PostgreSQL 16 + OpenSearch + MinIO' },
-              { en: '—', uk: '—' },
+              { en: 'postgres:18 + opensearch:3.7 + minio (S3)', uk: 'postgres:18 + opensearch:3.7 + minio (S3)' },
+              { en: '5432 · 9200 · 9000/9001', uk: '5432 · 9200 · 9000/9001' },
               { en: 'M11–M12', uk: 'M11–M12' },
-              { en: '🔜 s5', uk: '🔜 s5' },
+              { en: '✅ ready (s5)', uk: '✅ готовий (s5)' }, // CHANGED (s5)
             ],
           ],
           caption: {
@@ -295,48 +295,48 @@ await sleep(PROVIDER_LATENCY_MS); // the "provider call" — kill -9 lands in th
         },
       ],
     },
-    // ── 5 · PG+Redis stand (preview) ───────────────────────────────────────────────────────
+    // ── 5 · PG+Redis stand (04-pg-redis) — CHANGED (s5): flipped preview → live (shipped s4) ─────
     {
       id: 'pg-redis-stand',
-      title: { en: '04 · PG+Redis: the booking race (preview)', uk: '04 · PG+Redis: гонка бронювань (прев’ю)' },
+      title: { en: '04 · PG+Redis: the booking race (live)', uk: '04 · PG+Redis: гонка бронювань (live)' },
       blocks: [
         {
           kind: 'prose',
           md: {
-            en: 'Ships with **s4**, alongside Section IV (M9–M10). The plan: PostgreSQL 16 + Redis 8, and N concurrent buyers hammering ONE Saturday-noon slot. You will run the naive `check-then-insert` and *watch it double-book* under concurrency, then fix it three ways — unique constraint, `SELECT … FOR UPDATE`, advisory lock — and race them. Plus a hold with TTL auto-expire. The most modest stand may be the most instructive: it demonstrates that for Task 3 the honest answer is a *database*, and every broker from stands 01–03 would be decoration.',
-            uk: 'Виходить у **s4**, разом із розділом IV (M9–M10). План: PostgreSQL 16 + Redis 8 і N конкурентних покупців, що тиснуть на ОДИН суботній слот 12:00. Ти запустиш наївний `check-then-insert` і *побачиш подвійне бронювання* під конкуренцією, потім полагодиш трьома способами — unique constraint, `SELECT … FOR UPDATE`, advisory lock — і влаштуєш між ними гонку. Плюс hold із TTL auto-expire. Найскромніший стенд може виявитись найповчальнішим: він показує, що для задачі 3 чесна відповідь — *база даних*, а будь-який broker зі стендів 01–03 був би декорацією.',
+            en: 'Shipped in **s4** with Section IV (M9–M10). `postgres:18-alpine` + `redis:8-alpine`, plain `pg` + `ioredis` — no ORM, no NestJS, so you SEE the raw SQL. N concurrent buyers hammer ONE Saturday-noon slot: `npm run s01` runs the naive `check-then-insert` and *double-books it* under real concurrency; then s02–s04 fix it three ways — a partial `UNIQUE` index (`ON CONFLICT`), `SELECT … FOR UPDATE`, and `pg_advisory_xact_lock` — and you race them to feel optimistic (non-blocking, one winner) vs pessimistic (a queue behind the lock). s05 adds the 5-minute hold as a row with a TTL, a sweeper, and Redis as the ≤300 ms slot-list cache. The most modest stand is the most instructive: for Task 3 the honest answer is a *database*, and every broker from stands 01–03 would be decoration.',
+            uk: 'Вийшов у **s4** із розділом IV (M9–M10). `postgres:18-alpine` + `redis:8-alpine`, чисті `pg` + `ioredis` — без ORM, без NestJS, тож ти БАЧИШ сирий SQL. N конкурентних покупців тиснуть на ОДИН суботній слот 12:00: `npm run s01` запускає наївний `check-then-insert` і *подвійно бронює* під реальною конкуренцією; далі s02–s04 лагодять трьома способами — частковий `UNIQUE` index (`ON CONFLICT`), `SELECT … FOR UPDATE` і `pg_advisory_xact_lock` — і ти влаштовуєш гонку, щоб відчути оптимістичне (без блокувань, один переможець) проти песимістичного (черга за локом). s05 додає 5-хвилинний hold як рядок із TTL, sweeper і Redis як кеш списку слотів ≤300 мс. Найскромніший стенд — найповчальніший: для Задачі 3 чесна відповідь — *база даних*, а будь-який broker зі стендів 01–03 був би декорацією.',
           },
         },
         {
           kind: 'callout',
-          tone: 'tip',
-          title: { en: 'Planned — ships with Section IV (s4)', uk: 'Заплановано — вийде з розділом IV (s4)' },
+          tone: 'senior',
+          title: { en: 'The stand that proves a negative', uk: 'Стенд, що доводить заперечення' },
           md: {
-            en: 'Until then, M9’s `slot-race` browser sim (also s4) will cover the same mechanism deterministically.',
-            uk: 'До того часу browser-сим `slot-race` у M9 (теж s4) покаже той самий механізм детерміновано.',
+            en: 'Its lesson is what it does NOT need: no queue, no broker, no log. Run s01 and watch two buyers win the same slot at READ COMMITTED; run s02 and watch one partial unique index make overbooking impossible with no lock and no retry. That contrast — a database is enough — is the whole point of Task 3, and M9’s `slot-race` browser sim shows the same race deterministically.',
+            uk: 'Його урок — те, що йому НЕ потрібно: ні черги, ні broker’а, ні логу. Запусти s01 і побач, як два покупці виграють той самий слот на READ COMMITTED; запусти s02 і побач, як один частковий unique index робить overbooking неможливим без локу й без retry. Цей контраст — бази даних досить — і є суттю Задачі 3, а browser-сим `slot-race` у M9 показує ту саму гонку детерміновано.',
           },
         },
       ],
     },
-    // ── 6 · OpenSearch stand (preview) ─────────────────────────────────────────────────────
+    // ── 6 · OpenSearch stand (05-pg-opensearch-s3) — CHANGED (s5): flipped preview → live ────────
     {
       id: 'opensearch-stand',
-      title: { en: '05 · PG+OpenSearch+S3: the derived store (preview)', uk: '05 · PG+OpenSearch+S3: похідне сховище (прев’ю)' },
+      title: { en: '05 · PG+OpenSearch+S3: the derived store (live)', uk: '05 · PG+OpenSearch+S3: похідне сховище (live)' },
       blocks: [
         {
           kind: 'prose',
           md: {
-            en: 'Ships with **s5**, alongside Section V (M11–M12). The plan: PostgreSQL 16 (source of truth) + OpenSearch (search projection) + MinIO (S3 for attachments/exports). Experiments: watch **outbox → indexer** lag under load; *delete the whole index* and rebuild it from PG while search degrades gracefully; run a tenant-filtered search and try to escape the tenant filter; execute a **GDPR-delete** and verify the person is gone from PG, the index and S3 — three deletes, one workflow.',
-            uk: 'Виходить у **s5**, разом із розділом V (M11–M12). План: PostgreSQL 16 (source of truth) + OpenSearch (пошукова проєкція) + MinIO (S3 для вкладень/експортів). Експерименти: спостерігати lag **outbox → indexer** під навантаженням; *видалити весь index* і відбудувати з PG, поки пошук деградує м’яко; виконати tenant-filtered пошук і спробувати втекти з-під фільтра tenant’а; провести **GDPR-delete** і переконатися, що людина зникла з PG, index’а і S3 — три видалення, один workflow.',
+            en: 'Shipped in **s5** with Section V (M11–M12). `postgres:18-alpine` (source of truth) + `opensearchproject/opensearch:3.7.0` (search projection, security disabled for local dev) + `minio/minio` (S3 for attachments/exports); plain `pg` + `@opensearch-project/opensearch` + `@aws-sdk/client-s3`, no ORM, so you SEE the raw SQL, the raw `_bulk`, and the raw S3 calls. `s01` writes messages and outbox rows in ONE transaction, then an indexer drains the outbox into OpenSearch keyed on the message `_id` (idempotent) — re-run it and the doc count does not move. `s02` *deletes the whole index* and rebuilds it from Postgres into a new version, swapping the read alias with search never going dark. `s03` runs a tenant-filtered search and shows the cross-tenant leak when you drop the filter. `s04` runs a **GDPR-delete** across PG, the index (`delete_by_query`) and S3 — three deletes, one workflow.',
+            uk: 'Вийшов у **s5** із розділом V (M11–M12). `postgres:18-alpine` (source of truth) + `opensearchproject/opensearch:3.7.0` (пошукова проєкція, security вимкнено для локалки) + `minio/minio` (S3 для вкладень/експортів); чисті `pg` + `@opensearch-project/opensearch` + `@aws-sdk/client-s3`, без ORM, тож ти БАЧИШ сирий SQL, сирий `_bulk` і сирі S3-виклики. `s01` пише повідомлення й outbox-рядки в ОДНІЙ транзакції, потім indexer зливає outbox у OpenSearch за message `_id` (ідемпотентно) — перезапусти, і doc count не рухається. `s02` *видаляє весь index* і відбудовує його з Postgres у нову версію, перемикаючи read-alias так, що пошук жодного разу не гасне. `s03` запускає tenant-filtered пошук і показує cross-tenant витік, коли filter прибрати. `s04` виконує **GDPR-delete** по PG, index (`delete_by_query`) і S3 — три видалення, один workflow.',
           },
         },
         {
           kind: 'callout',
-          tone: 'tip',
-          title: { en: 'Planned — ships with Section V (s5)', uk: 'Заплановано — вийде з розділом V (s5)' },
+          tone: 'senior',
+          title: { en: 'Sim for the mechanism, stand for the mess', uk: 'Сим для механізму, стенд для безладу' },
           md: {
-            en: 'The `outbox-indexer` browser sim (M12) will land in the same session — sim for the mechanism, stand for the mess.',
-            uk: 'Browser-сим `outbox-indexer` (M12) вийде тією ж сесією — сим для механізму, стенд для безладу.',
+            en: 'M12’s `outbox-indexer` browser sim shows the lag build and drain deterministically; this stand lets you feel the real thing — a genuine crash between the PG write and the index, a real alias swap, a real `delete_by_query`. Read the README’s "What to feel" checklist as experiments: predict, run, explain the diff. The core lesson is that the OpenSearch index is disposable — s02 deletes and rebuilds it from the source of truth, and search survives.',
+            uk: 'Browser-сим `outbox-indexer` у M12 показує наростання й злив lag’а детерміновано; цей стенд дає відчути справжнє — реальне падіння між PG-записом і index’ом, реальний swap alias’а, реальний `delete_by_query`. Читай чекліст «What to feel» у README як експерименти: передбач, запусти, поясни різницю. Головний урок — index OpenSearch одноразовий: s02 видаляє й відбудовує його з source of truth, і пошук виживає.',
           },
         },
       ],

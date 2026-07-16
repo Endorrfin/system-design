@@ -23,6 +23,11 @@
 .hamburger {
   display: none;
 }
+.search-toggle {
+  display: none;
+  font-size: 1.05rem;
+  line-height: 1;
+}
 .brand {
   display: flex;
   align-items: center;
@@ -1302,6 +1307,62 @@
   .top-links {
     display: none;
   }
+
+  .search-toggle {
+    display: inline-flex;
+  }
+  .topbar-search {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease),
+      visibility var(--dur-fast) var(--ease);
+    z-index: 39;
+  }
+  .topbar.search-open .topbar-search {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+  }
+  .searchbox {
+    padding: 0.55rem 0.9rem;
+  }
+  .searchbox input {
+    font-size: 1rem; /* ≥16px: stops iOS Safari from zooming in on focus */
+  }
+  /* Comfortable tap targets for the controls that stay in the row + drawer links. */
+  .langtoggle {
+    padding: 0.42rem 0.7rem;
+    font-size: 0.8rem;
+  }
+  .themeseg-btn {
+    padding: 0.36rem 0.46rem;
+    font-size: 1rem;
+  }
+  .side-page {
+    padding: 0.55rem 0.6rem;
+    font-size: 0.9rem;
+  }
+  .side-head {
+    padding: 0.6rem;
+  }
+  .side-mod {
+    padding: 0.5rem 0.55rem;
+    font-size: 0.85rem;
+  }
   .sidebar {
     position: fixed;
     top: var(--topbar-h);
@@ -1329,25 +1390,17 @@
 }
 
 @media (max-width: 560px) {
-  /* S22/s3: tighten the bar so search + language + theme fit one row down to ~360px. */
   .topbar {
     gap: 0.5rem;
     padding: 0 0.6rem;
-  }
-  .topbar-search {
-    max-width: none;
-    min-width: 0;
   }
   .brand-sub {
     display: none;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 380px) {
   .brand-text {
-    display: none; /* keep just the brand mark to free room for search + toggles */
-  }
-  .themeseg-btn {
-    padding: 0.24rem 0.32rem;
+    display: none; /* very narrow: keep just the brand mark, everything stays tappable */
   }
 }
 
