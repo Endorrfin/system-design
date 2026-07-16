@@ -14,17 +14,19 @@ hero simulators.
   schema → data flow → deep dive → failures/scale → trade-offs*) plus a "feel the tools" track:
   - **Task 1 · Smart Broadcasting** — 500k messages under Telegram/Viber/SMS rate limits, OTP that
     never waits, pause in ≤ 30 s, and why a duplicate is worse than a loss *(golden chapter, live)*;
-  - **Task 2 · AI QC** — 100% of dialogs scored by an LLM over a Kafka event log with 30-day replay;
-  - **Task 3 · Slot booking** — one hot slot, dozens of concurrent buyers, pure ACID on PG+Redis;
+  - **Task 2 · AI QC** — 100% of dialogs scored by an LLM over a Kafka event log with 30-day replay *(live)*;
+  - **Task 3 · Slot booking** — one hot slot, dozens of concurrent buyers, pure ACID on PG+Redis *(live)*;
   - **Task 4 · Dialog history** — 2 years, full-text search (PG + OpenSearch + S3), exports, GDPR.
-- **★ Signature interactives** — the `dispatch-pacing` simulator ships now: drive per-channel token
-  budgets, preempting OTP, pause mid-batch, and crash a worker under at-most-once vs at-least-once.
+- **★ Signature interactives** — three simulators ship now: `dispatch-pacing` (per-channel token
+  budgets, preempting OTP, crash under at-most-once vs at-least-once), `consumer-groups` (partitions,
+  fan-out, rebalance, lag & replay), and `slot-race` (naive overbook vs unique constraint vs
+  FOR UPDATE/advisory on one hot slot).
 - **Bilingual** at the data layer — every string is `{ en, uk }`; technical terms stay English in both.
 - Tasks-overview landing, collapsible sidebar, global search, a level filter, a mental-models
-  gallery, a 50-term glossary.
+  gallery, a 69-term glossary.
 - **`_playground/`** — runnable docker-compose + TypeScript stands to touch what the guide teaches:
-  **01-bullmq, 02-rabbitmq, 03-kafka ship now (s2)**; 04 PG+Redis booking race and
-  05 PG+OpenSearch+S3 arrive with their sections (s4/s5). Each stand has a "What to feel" checklist.
+  **01-bullmq, 02-rabbitmq, 03-kafka, 04-pg-redis ship now**; 05 PG+OpenSearch+S3 arrives with
+  Section V (s5). Each stand has a "What to feel" checklist.
 
 ## Tech
 Vite + React 19 + TypeScript (strict). No router library — a tiny hash router (`#/m/<module>/<topic>`) +

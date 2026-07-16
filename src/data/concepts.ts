@@ -5,6 +5,8 @@ import { m5 } from './modules/m5-broadcast-failures';
 import { m6 } from './modules/m6-event-log'; // CHANGED (s3): Section III authored
 import { m7 } from './modules/m7-consumers-replay'; // CHANGED (s3): ★ consumer-groups sim
 import { m8 } from './modules/m8-llm-pipeline'; // CHANGED (s3): authored
+import { m9 } from './modules/m9-booking-concurrency'; // CHANGED (s4): ★ slot-race sim
+import { m10 } from './modules/m10-booking-holds'; // CHANGED (s4): authored
 import { m14 } from './modules/m14-playground'; // CHANGED (s2): M14 draft authored
 
 /*
@@ -124,43 +126,8 @@ export const modules: Module[] = [
   m6, // CHANGED (s3): stub → authored
   m7, // CHANGED (s3): stub → authored (★ consumer-groups)
   m8, // CHANGED (s3): stub → authored
-  stub({
-    id: 'm9-booking-concurrency',
-    num: 9,
-    section: 's3-booking',
-    order: 1,
-    level: 'middle',
-    signature: true,
-    title: { en: 'One slot, one buyer: concurrency on ACID', uk: 'Один слот — один покупець: конкурентність на ACID' },
-    tagline: {
-      en: 'Dozens of buyers hit Saturday 12:00 at once. A unique constraint beats them all — no Kafka required.',
-      uk: 'Десятки покупців одночасно тиснуть на суботу 12:00. Unique constraint перемагає всіх — без жодної Kafka.',
-    },
-    mentalModel: {
-      en: 'Under contention, truth must live in one place that can say "no" atomically — that place is a constraint, not a check in code.',
-      uk: 'Під конкуренцією істина має жити в одному місці, здатному атомарно сказати «ні», — це constraint, а не перевірка в коді.',
-    },
-    readMins: 12,
-    seeAlso: ['m10-booking-holds', 'm13-transport-matrix'],
-  }),
-  stub({
-    id: 'm10-booking-holds',
-    num: 10,
-    section: 's3-booking',
-    order: 2,
-    level: 'middle',
-    title: { en: 'Holds, reminders & deliberate simplicity', uk: 'Hold’и, нагадування і свідома простота' },
-    tagline: {
-      en: 'A 5-minute hold with auto-expire, reminders through Task A’s outbound, and why this system stays monolith-simple.',
-      uk: 'Hold на 5 хвилин з auto-expire, нагадування через outbound задачі A — і чому ця система лишається простою.',
-    },
-    mentalModel: {
-      en: 'Scale is a property of numbers, not of importance: 60k bookings/day is small — designing it big is the failure mode.',
-      uk: 'Масштаб — властивість чисел, а не важливості: 60 тис. броней/день — це мало; спроєктувати «по-великому» і є відмовою.',
-    },
-    readMins: 11,
-    seeAlso: ['m9-booking-concurrency'],
-  }),
+  m9, // CHANGED (s4): stub → authored (★ slot-race)
+  m10, // CHANGED (s4): stub → authored
   stub({
     id: 'm11-history-derived',
     num: 11,

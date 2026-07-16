@@ -1,0 +1,31 @@
+# 04-pg-redis — pure ACID. Two boring, tiny servers: a Postgres and a Redis.
+# That asymmetry IS the lesson: Task 3 needs the SMALLEST infra of the four stands. Compare its
+# weight with 03-kafka (a cluster). The hard problem here is not scale — it is one hot row.
+services:
+  postgres:
+    image: postgres:18-alpine # PostgreSQL 18 (current stable, 2026), arm64 OK
+    container_name: sdg-04-postgres
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: booking
+      POSTGRES_DB: booking
+    ports:
+      - '5432:5432'
+    # A short lock_timeout so a pathological FOR UPDATE demo fails fast instead of hanging the stand.
+    command: ['postgres', '-c', 'lock_timeout=5000']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U booking -d booking']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine # Redis 8, arm64 OK — a read cache + TTL helper here, NOT the source of truth
+    container_name: sdg-04-redis
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 2s
+      retries: 15

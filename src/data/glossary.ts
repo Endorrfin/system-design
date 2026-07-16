@@ -361,10 +361,10 @@ export const glossary: GlossaryEntry[] = [
   {
     term: 'Hold',
     def: {
-      en: 'A short-lived exclusive reservation (slot held 5 min while the buyer confirms) that auto-expires if not converted — optimistic UX backed by a TTL, not a lock held open.',
-      uk: 'Короткочасна ексклюзивна резервація (слот тримається 5 хв, поки покупець підтверджує), що само-спливає без підтвердження, — оптимістичний UX на TTL, а не відкрито висячий lock.',
+      en: 'A short-lived exclusive reservation (slot held 5 min while the buyer confirms) that auto-expires if not converted. Best modelled as a bookings row with expires_at reusing the slot’s unique constraint — not a DB lock held open.',
+      uk: 'Короткочасна ексклюзивна резервація (слот тримається 5 хв, поки покупець підтверджує), що само-спливає без підтвердження. Найкраще моделюється як рядок bookings з expires_at, що перевикористовує unique constraint слота, — а не відкрито висячий DB-lock.',
     },
-    seeAlso: ['TTL'],
+    seeAlso: ['TTL', 'Sweeper', 'Unique constraint'],
   },
   {
     term: 'WAL',
@@ -461,5 +461,101 @@ export const glossary: GlossaryEntry[] = [
       uk: 'Вбудований у Kafka метадата-кворум на Raft, що замінив ZooKeeper (прибраний у Kafka 4.0). Один процес може бути broker+controller — саме це дозволяє playground’у тримати «кластер» в одному контейнері.',
     },
     seeAlso: ['Partition (Kafka)'],
+  },
+  {
+    term: 'ACID',
+    def: {
+      en: 'Atomicity, Consistency, Isolation, Durability — the guarantees a SQL transaction provides. Task 3 leans on all four: the booking decision is one atomic write, kept consistent by a constraint, isolated from concurrent racers, and durable once committed.',
+      uk: 'Atomicity, Consistency, Isolation, Durability — гарантії, які дає SQL-транзакція. Задача 3 спирається на всі чотири: рішення про бронь — один атомарний запис, консистентний завдяки constraint, ізольований від паралельних гонщиків і durable після commit.',
+    },
+    seeAlso: ['Isolation level', 'Durability', 'WAL'],
+  },
+  {
+    term: 'Optimistic concurrency',
+    def: {
+      en: 'Assume no conflict, act, and let the write fail if you were wrong. For booking: skip the SELECT, INSERT … ON CONFLICT, and the loser gets an instant "taken" — no locks, no blocking. The recommended strategy when the invariant is a single row.',
+      uk: 'Припусти, що конфлікту немає, дій, і хай запис впаде, якщо ти помилився. Для бронювання: пропусти SELECT, зроби INSERT … ON CONFLICT, і той, хто програв, миттєво отримує «зайнято» — без локів, без блокувань. Рекомендована стратегія, коли інваріант — один рядок.',
+    },
+    seeAlso: ['Pessimistic locking', 'Unique constraint', 'Idempotency'],
+  },
+  {
+    term: 'Pessimistic locking',
+    def: {
+      en: 'Assume conflict and take a lock before acting, so racers serialize. SELECT … FOR UPDATE (a row lock) or pg_advisory_xact_lock (a key lock). Correct, but buyers queue — and holding the lock across a slow step blocks everyone.',
+      uk: 'Припусти конфлікт і візьми лок до дії, тож гонщики серіалізуються. SELECT … FOR UPDATE (row lock) чи pg_advisory_xact_lock (key lock). Коректно, але покупці стають у чергу — а тримання локу через повільний крок блокує всіх.',
+    },
+    seeAlso: ['Optimistic concurrency', 'Row lock', 'Advisory lock'],
+  },
+  {
+    term: 'Unique constraint',
+    def: {
+      en: 'A database rule that forbids duplicate values in a column set — the one place that can say "no" atomically under contention. A PARTIAL unique index (… WHERE status IN (held,confirmed)) scopes "one per slot" to occupying bookings so cancelled ones free the slot.',
+      uk: 'Правило бази, що забороняє дублікати в наборі стовпців — єдине місце, здатне атомарно сказати «ні» під конкуренцією. ЧАСТКОВИЙ unique index (… WHERE status IN (held,confirmed)) обмежує «один на слот» займаючими бронями, тож скасовані звільняють слот.',
+    },
+    seeAlso: ['Optimistic concurrency', 'Exclusion constraint', 'Write skew'],
+  },
+  {
+    term: 'Advisory lock',
+    def: {
+      en: 'A PostgreSQL lock on an arbitrary application-chosen key rather than a row. pg_advisory_xact_lock(key) is transaction-scoped (auto-released at commit) and needs no existing row — useful to serialize a critical section before the row it protects exists.',
+      uk: 'Лок PostgreSQL за довільним ключем застосунку, а не за рядком. pg_advisory_xact_lock(key) діє в межах транзакції (авто-звільнення на commit) і не потребує наявного рядка — корисний, щоб серіалізувати критичну секцію ще до існування рядка, який вона захищає.',
+    },
+    seeAlso: ['Pessimistic locking', 'Row lock'],
+  },
+  {
+    term: 'Row lock',
+    def: {
+      en: 'A lock on specific rows taken by SELECT … FOR UPDATE, released at transaction end. NOWAIT turns contention into an immediate error; SKIP LOCKED skips already-locked rows (queue-style dequeues). Needs the row to already exist.',
+      uk: 'Лок на конкретні рядки, взятий SELECT … FOR UPDATE, звільняється в кінці транзакції. NOWAIT перетворює конкуренцію на негайну помилку; SKIP LOCKED пропускає вже залочені рядки (dequeue у стилі черги). Потребує, щоб рядок уже існував.',
+    },
+    seeAlso: ['Pessimistic locking', 'SKIP LOCKED', 'Advisory lock'],
+  },
+  {
+    term: 'SKIP LOCKED',
+    def: {
+      en: 'A FOR UPDATE modifier that skips rows already locked by other transactions instead of waiting. The basis of “grab the next free item” queue patterns in SQL; not used for slot booking, where you want the constraint, not a scan.',
+      uk: 'Модифікатор FOR UPDATE, що пропускає рядки, уже залочені іншими транзакціями, замість чекати. Основа патернів черги «хапни наступний вільний елемент» у SQL; не для бронювання слотів, де потрібен constraint, а не скан.',
+    },
+    seeAlso: ['Row lock'],
+  },
+  {
+    term: 'TOCTOU',
+    def: {
+      en: 'Time-of-check-to-time-of-use — a race where a value is validated, then used, and something changes in between. Check-then-insert booking is the classic case: every racer’s SELECT sees "free", then every INSERT lands, overbooking the slot.',
+      uk: 'Time-of-check-to-time-of-use — гонка, де значення перевіряють, потім використовують, а між тим щось змінюється. Check-then-insert у бронюванні — класичний випадок: SELECT кожного гонщика бачить «вільно», тоді кожен INSERT лягає, перебронюючи слот.',
+    },
+    seeAlso: ['Write skew', 'Optimistic concurrency'],
+  },
+  {
+    term: 'Write skew',
+    def: {
+      en: 'An anomaly where two transactions each read a condition, then both write in a way that violates it together — invisible to REPEATABLE READ because they touch different rows. Only SERIALIZABLE (or a constraint) prevents it.',
+      uk: 'Аномалія, де дві транзакції читають умову, а тоді обидві пишуть так, що разом її порушують — невидима для REPEATABLE READ, бо торкаються різних рядків. Лише SERIALIZABLE (або constraint) її запобігає.',
+    },
+    seeAlso: ['Isolation level', 'Unique constraint', 'TOCTOU'],
+  },
+  {
+    term: 'Isolation level',
+    def: {
+      en: 'How much concurrent transactions may see of each other. PostgreSQL defaults to READ COMMITTED; REPEATABLE READ adds a stable snapshot; SERIALIZABLE (via SSI predicate locks) forbids all anomalies but can abort with a serialization error you must retry.',
+      uk: 'Наскільки паралельні транзакції можуть бачити одна одну. PostgreSQL за замовчуванням READ COMMITTED; REPEATABLE READ додає стабільний snapshot; SERIALIZABLE (через SSI predicate locks) забороняє всі аномалії, та може відкотитися з serialization error, який треба ретраїти.',
+    },
+    seeAlso: ['Write skew', 'ACID'],
+  },
+  {
+    term: 'Sweeper',
+    def: {
+      en: 'A small periodic job that enforces time-based state a constraint can’t: it expires past-due holds (UPDATE … WHERE expires_at < now()) and marks no-shows. Needed because an index predicate can’t reference now(); a stored TTL is inert until something acts on it.',
+      uk: 'Маленький періодичний job, що застосовує стан за часом, який constraint не може: протерміновує прострочені hold’и (UPDATE … WHERE expires_at < now()) і позначає no-show. Потрібен, бо предикат index’а не може посилатися на now(); збережений TTL інертний, доки щось не подіє на нього.',
+    },
+    seeAlso: ['Hold', 'TTL'],
+  },
+  {
+    term: 'Exclusion constraint',
+    def: {
+      en: 'A generalised uniqueness rule (EXCLUDE USING gist … WITH &&, via the btree_gist extension) that forbids rows whose ranges OVERLAP — the tool for "no two bookings on the same resource at overlapping times" when slots are variable-length rather than fixed 15-minute rows.',
+      uk: 'Узагальнене правило унікальності (EXCLUDE USING gist … WITH &&, через розширення btree_gist), що забороняє рядки, чиї діапазони ПЕРЕКРИВАЮТЬСЯ — інструмент для «жодних двох броней на той самий ресурс у перекривні часи», коли слоти змінної довжини, а не фіксовані 15-хвилинні рядки.',
+    },
+    seeAlso: ['Unique constraint'],
   },
 ];
