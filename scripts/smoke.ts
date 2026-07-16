@@ -69,6 +69,7 @@ function ok(cond: boolean, msg: string): void {
 // CHANGED (s1): technical-term canaries (stay English in both languages).
 const SIM_CANARIES: Record<string, string[]> = {
   DispatchPacingSim: ['Telegram', 'OTP'],
+  ConsumerGroupsSim: ['P0', 'qc-live'], // CHANGED (s3): technical canaries (stay English in both langs)
 };
 const FIG_CANARIES: Record<string, string[]> = {
   BroadcastArchitecture: ['PostgreSQL', 'Pacer'],

@@ -16,6 +16,12 @@ export const connection = {
 /** Redis SET used as the idempotency ledger (duplicate detector, scenario 05). */
 export const PROCESSED_SET = 'sdg:01:processed';
 
+/** Explicit DI token for the side-effect Redis client. CHANGED: lives HERE, in the leaf module —
+ *  when it sat in worker.module.ts, the worker.module ↔ send.processor import cycle read it in a
+ *  temporal dead zone (`@Inject(REDIS)` runs at class-definition time) → "Cannot access 'REDIS'
+ *  before initialization". A leaf module has no back-edge, so the token is always initialized first. */
+export const REDIS = 'REDIS';
+
 /** Payload of one batch job. `kind` drives priority semantics in the scenarios. */
 export type SendJob = {
   kind: 'marketing' | 'otp';

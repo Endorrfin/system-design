@@ -56,9 +56,12 @@ Full map with topics: `CURRICULUM.md` (authoritative).
 `components/figures/*` with CSS‑var colors.
 
 ## 7. Theme / brand
-Dark editorial (tokens ported from the database guide); fonts **Fraunces** (display) · **Inter** ·
+Dark editorial, **"Amber Stream"** palette (CHANGED s3): amber primary `--accent #fb923c` (RabbitMQ
+orange / throughput in motion) + teal flow `--c-dist #2dd4bf` on warm‑neutral charcoal — deliberately
+distinct from the database guide's Postgres‑blue. Fonts **Fraunces** (display) · **Inter** ·
 **JetBrains Mono**. Section accents: `--c-query` (I) · `--accent` (II) · `--c-dist` (III) ·
-`--c-commit` (IV) · `--c-analytics` (V) · `--c-storage` (VI). Storage keys are `sdguide.*`.
+`--c-commit` (IV) · `--c-analytics` (V) · `--c-storage` (VI). Engine chips label transports first
+(Redis/RabbitMQ/Kafka/BullMQ, PG/OpenSearch/S3). Favicon: connected‑nodes topology. Storage keys `sdguide.*`.
 
 ## 8. Internationalization
 **Author EN first, UA second.** Keep **ALL technical terms English** in UA (queue, log, offset,

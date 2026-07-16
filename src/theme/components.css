@@ -38,7 +38,7 @@
   border-radius: 7px;
   background:
     radial-gradient(circle at 70% 70%, var(--accent-bright), transparent 60%),
-    linear-gradient(150deg, var(--accent-deep), #1d2b3a);
+    linear-gradient(150deg, var(--accent-deep), #241a10); /* CHANGED (s3): warm base under amber */
   box-shadow: inset 0 0 0 1px var(--line2);
   flex: none;
 }
@@ -146,41 +146,7 @@
   color: var(--accent-bright);
   text-decoration: none;
 }
-.levelseg {
-  display: flex;
-  background: var(--s2);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 2px;
-}
-.levelseg button {
-  background: none;
-  border: none;
-  color: var(--tx3);
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.26rem 0.55rem;
-  border-radius: 999px;
-}
-.levelseg button:hover {
-  color: var(--tx);
-}
-.levelseg button.on {
-  background: var(--s3);
-  color: var(--tx);
-}
-.levelseg button.lvl.on[data-level='beginner'] {
-  color: var(--lv-beginner);
-}
-.levelseg button.lvl.on[data-level='middle'] {
-  color: var(--lv-middle);
-}
-.levelseg button.lvl.on[data-level='senior'] {
-  color: var(--lv-senior);
-}
-.levelseg button.lvl.on[data-level='staff'] {
-  color: var(--lv-staff);
-}
+/* CHANGED (s3): .levelseg styles removed together with the header level filter. */
 .langtoggle {
   display: inline-flex;
   gap: 0.3rem;
@@ -1214,10 +1180,6 @@
   gap: 1rem;
   flex-wrap: wrap;
 }
-.map-sec-head .levelseg {
-  flex: none;
-}
-
 .fam-top {
   display: flex;
   width: 100%;
@@ -1367,14 +1329,10 @@
 }
 
 @media (max-width: 560px) {
-  /* S22: tighten the bar and drop the level seg (only "All" showed on phones) so the
-     search + language + theme controls fit one row down to ~360px. */
+  /* S22/s3: tighten the bar so search + language + theme fit one row down to ~360px. */
   .topbar {
     gap: 0.5rem;
     padding: 0 0.6rem;
-  }
-  .levelseg {
-    display: none;
   }
   .topbar-search {
     max-width: none;
@@ -3671,7 +3629,7 @@
 .dbp-opt:hover { border-color: var(--line); color: var(--tx); }
 .dbp-opt--on {
   border-color: var(--accent);
-  background: var(--accent-soft, rgba(91, 155, 213, 0.12));
+  background: var(--accent-soft, rgba(251, 146, 60, 0.12)); /* CHANGED (s3): amber fallback */
   color: var(--tx);
 }
 .dbp-radio {

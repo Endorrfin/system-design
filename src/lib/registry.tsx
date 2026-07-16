@@ -15,6 +15,7 @@ function lazyNamed<M extends Record<string, ComponentType>>(
 // ── Sims ─────────────────────────────────────────────────────────────────────
 export const sims: Record<string, ComponentType> = {
   'dispatch-pacing': lazyNamed(() => import('../components/sims/DispatchPacingSim'), 'DispatchPacingSim'), // s1 ★ M4
+  'consumer-groups': lazyNamed(() => import('../components/sims/ConsumerGroupsSim'), 'ConsumerGroupsSim'), // s3 ★ M7
 };
 
 // ── Figures ──────────────────────────────────────────────────────────────────

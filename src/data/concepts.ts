@@ -2,6 +2,9 @@ import type { Level, Localized, Module, Section } from './types';
 import { m3 } from './modules/m3-broadcast-model';
 import { m4 } from './modules/m4-broadcast-pipeline';
 import { m5 } from './modules/m5-broadcast-failures';
+import { m6 } from './modules/m6-event-log'; // CHANGED (s3): Section III authored
+import { m7 } from './modules/m7-consumers-replay'; // CHANGED (s3): ★ consumer-groups sim
+import { m8 } from './modules/m8-llm-pipeline'; // CHANGED (s3): authored
 import { m14 } from './modules/m14-playground'; // CHANGED (s2): M14 draft authored
 
 /*
@@ -77,7 +80,7 @@ function stub(spec: StubSpec): Module {
   };
 }
 
-// ── The full module map (3 authored + 11 stubs, per CURRICULUM.md) ───────────────────────────────
+// ── The full module map (M3–M8 authored + M14 draft; M1–M2, M9–M13 stubs) ────────────────────────
 export const modules: Module[] = [
   stub({
     id: 'm1-platform-context',
@@ -118,61 +121,9 @@ export const modules: Module[] = [
   m3,
   m4,
   m5,
-  stub({
-    id: 'm6-event-log',
-    num: 6,
-    section: 's2-event-log',
-    order: 1,
-    level: 'middle',
-    title: { en: 'Why a log, not a queue', uk: 'Чому лог, а не черга' },
-    tagline: {
-      en: '200–2000 events/s, four independent consumers, replay as a hard requirement — the shape that demands Kafka.',
-      uk: '200–2000 подій/с, чотири незалежні споживачі, replay як тверда вимога — форма, що вимагає Kafka.',
-    },
-    mentalModel: {
-      en: 'A queue destroys what it delivers; a log remembers — when several readers need the same history at their own pace, you need memory, not delivery.',
-      uk: 'Черга знищує те, що доставила; лог памʼятає — коли кільком читачам потрібна та сама історія у власному темпі, потрібна памʼять, а не доставка.',
-    },
-    readMins: 12,
-    seeAlso: ['m5-broadcast-failures', 'm7-consumers-replay'],
-  }),
-  stub({
-    id: 'm7-consumers-replay',
-    num: 7,
-    section: 's2-event-log',
-    order: 2,
-    level: 'senior',
-    signature: true,
-    title: { en: 'Partitions, consumer groups & 30-day replay', uk: 'Партиції, consumer groups і replay за 30 днів' },
-    tagline: {
-      en: 'Ordering per dialog via partition keys, four groups with independent offsets, and re-scoring a month without stopping live.',
-      uk: 'Порядок у межах діалогу через ключ партиції, чотири групи з незалежними offsets і перерахунок місяця без зупинки live.',
-    },
-    mentalModel: {
-      en: 'Offsets are bookmarks, not receipts: every group reads the same book at its own page — replay is just moving your bookmark back.',
-      uk: 'Offsets — це закладки, а не квитанції: кожна група читає ту саму книжку на своїй сторінці — replay це лише пересунути закладку назад.',
-    },
-    readMins: 15,
-    seeAlso: ['m6-event-log', 'm8-llm-pipeline'],
-  }),
-  stub({
-    id: 'm8-llm-pipeline',
-    num: 8,
-    section: 's2-event-log',
-    order: 3,
-    level: 'senior',
-    title: { en: 'The QC pipeline: LLM budget & backpressure', uk: 'QC-пайплайн: бюджет LLM і backpressure' },
-    tagline: {
-      en: '100% of dialogs scored within 15 min on a capped budget: cheap-model triage, batching, and lag as a feature.',
-      uk: '100% діалогів оцінено за 15 хв на обмеженому бюджеті: тріаж дешевою моделлю, батчінг і лаг як фіча.',
-    },
-    mentalModel: {
-      en: 'An offline consumer’s superpower is falling behind on purpose — the log absorbs bursts so the LLM never has to.',
-      uk: 'Суперсила офлайн-споживача — свідомо відставати: лог поглинає сплески, щоб LLM не мусив.',
-    },
-    readMins: 13,
-    seeAlso: ['m7-consumers-replay'],
-  }),
+  m6, // CHANGED (s3): stub → authored
+  m7, // CHANGED (s3): stub → authored (★ consumer-groups)
+  m8, // CHANGED (s3): stub → authored
   stub({
     id: 'm9-booking-concurrency',
     num: 9,
