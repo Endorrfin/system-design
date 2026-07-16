@@ -7,6 +7,8 @@ import { m7 } from './modules/m7-consumers-replay'; // CHANGED (s3): ★ consume
 import { m8 } from './modules/m8-llm-pipeline'; // CHANGED (s3): authored
 import { m9 } from './modules/m9-booking-concurrency'; // CHANGED (s4): ★ slot-race sim
 import { m10 } from './modules/m10-booking-holds'; // CHANGED (s4): authored
+import { m11 } from './modules/m11-history-derived'; // CHANGED (s5): Section V authored
+import { m12 } from './modules/m12-history-sync-gdpr'; // CHANGED (s5): ★ outbox-indexer sim
 import { m14 } from './modules/m14-playground'; // CHANGED (s2): M14 draft authored
 
 /*
@@ -128,43 +130,8 @@ export const modules: Module[] = [
   m8, // CHANGED (s3): stub → authored
   m9, // CHANGED (s4): stub → authored (★ slot-race)
   m10, // CHANGED (s4): stub → authored
-  stub({
-    id: 'm11-history-derived',
-    num: 11,
-    section: 's4-history',
-    order: 1,
-    level: 'senior',
-    title: { en: 'Source of truth vs derived search store', uk: 'Source of truth проти похідного пошукового сховища' },
-    tagline: {
-      en: 'PG full-text has a ceiling; OpenSearch is a rebuildable projection — billions of messages, facets, two languages.',
-      uk: 'У повнотексту PG є стеля; OpenSearch — відбудовувана проєкція: мільярди повідомлень, фасети, дві мови.',
-    },
-    mentalModel: {
-      en: 'A search index is a cache with a query language: losing it is downtime for search, never data loss — design it disposable.',
-      uk: 'Пошуковий index — це кеш із мовою запитів: його втрата — це downtime пошуку, ніколи не втрата даних; проєктуйте його одноразовим.',
-    },
-    readMins: 14,
-    seeAlso: ['m12-history-sync-gdpr', 'm13-transport-matrix'],
-  }),
-  stub({
-    id: 'm12-history-sync-gdpr',
-    num: 12,
-    section: 's4-history',
-    order: 2,
-    level: 'senior',
-    signature: true,
-    title: { en: 'Outbox sync, tiering, exports & GDPR-delete', uk: 'Outbox-синк, tiering, експорти і GDPR-delete' },
-    tagline: {
-      en: 'Reliable PG→index sync, hot/warm/cold by age, 500k-row exports as jobs, and erasing a person from every layer.',
-      uk: 'Надійний синк PG→index, hot/warm/cold за віком, експорти на 500 тис. рядків як jobs і стирання людини з усіх шарів.',
-    },
-    mentalModel: {
-      en: 'Deletion is a workflow, not a DELETE: it must visit every projection the data ever reached — truth, index, exports, archives.',
-      uk: 'Видалення — це workflow, а не DELETE: воно мусить відвідати кожну проєкцію, куди дані колись дійшли, — істину, index, експорти, архіви.',
-    },
-    readMins: 15,
-    seeAlso: ['m11-history-derived'],
-  }),
+  m11, // CHANGED (s5): stub → authored
+  m12, // CHANGED (s5): stub → authored (★ outbox-indexer)
   stub({
     id: 'm13-transport-matrix',
     num: 13,

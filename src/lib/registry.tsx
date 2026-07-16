@@ -17,6 +17,7 @@ export const sims: Record<string, ComponentType> = {
   'dispatch-pacing': lazyNamed(() => import('../components/sims/DispatchPacingSim'), 'DispatchPacingSim'), // s1 ★ M4
   'consumer-groups': lazyNamed(() => import('../components/sims/ConsumerGroupsSim'), 'ConsumerGroupsSim'), // s3 ★ M7
   'slot-race': lazyNamed(() => import('../components/sims/SlotRaceSim'), 'SlotRaceSim'), // s4 ★ M9
+  'outbox-indexer': lazyNamed(() => import('../components/sims/OutboxIndexerSim'), 'OutboxIndexerSim'), // CHANGED (s5): ★ M12
 };
 
 // ── Figures ──────────────────────────────────────────────────────────────────
@@ -25,6 +26,8 @@ export const figures: Record<string, ComponentType> = {
   'fallback-chain': lazyNamed(() => import('../components/figures/FallbackChain'), 'FallbackChain'), // s1 M4
   'booking-architecture': lazyNamed(() => import('../components/figures/BookingArchitecture'), 'BookingArchitecture'), // s4 M9/M10
   'slot-states': lazyNamed(() => import('../components/figures/SlotStates'), 'SlotStates'), // s4 M10
+  'history-architecture': lazyNamed(() => import('../components/figures/HistoryArchitecture'), 'HistoryArchitecture'), // CHANGED (s5): M11
+  'search-tiering': lazyNamed(() => import('../components/figures/SearchTiering'), 'SearchTiering'), // CHANGED (s5): M12
 };
 
 export const getSim = (key: string): ComponentType | undefined => sims[key];

@@ -103,8 +103,8 @@ smoke → build → upload `dist` → deploy. `concurrency: cancel-in-progress: 
 ## 13. Session roadmap
 s1 ✅ scaffold + shell port + Section II golden (M3–M5 + dispatch-pacing + 2 figures + glossary 50) →
 s2 ✅ `_playground/` stands 01–03 (BullMQ/RabbitMQ/Kafka) + M14 draft → s3 ✅ Section III (M6–M8) +
-consumer-groups sim → s4 ✅ Section IV (M9–M10) + slot-race sim + stand 04 → **s5 (next)** Section V
-(M11–M12) + outbox-indexer sim + stand 05 → s6 Section VI (M13 + Transport Picker) + Section I (M1–M2) + polish.
+consumer-groups sim → s4 ✅ Section IV (M9–M10) + slot-race sim + stand 04 → s5 ✅ Section V
+(M11–M12) + outbox-indexer sim + stand 05 → **s6 (next)** Section VI (M13 + Transport Picker) + Section I (M1–M2) + polish.
 
 ## 14. Status / progress log
 - **s1 (2026-07-16)** — Scaffolded via guide-factory; ported the Tier‑1 shell from
@@ -159,3 +159,28 @@ consumer-groups sim → s4 ✅ Section IV (M9–M10) + slot-race sim + stand 04 
   `npm run verify` green in scratch (build emits SlotRaceSim/BookingArchitecture/SlotStates chunks);
   stand 04 `tsc --noEmit` green (installed `--ignore-scripts` in sandbox). Open items: owner runs
   stand 04 with real Docker; Section V (M11–M12) + outbox-indexer + stand 05 in s5.
+- **s5 (2026-07-16)** — Authored **Section V / Task 4** (dialog history & full-text search): M11
+  (source of truth vs derived search store — the PG full-text ceiling: ts_rank≠BM25, GIN ranking
+  recheck, no facet engine, NO built-in Ukrainian text-search config, OLTP contention; OpenSearch as a
+  rebuildable projection; tenant isolation as a server-injected filter + the 40% whale; query shapes —
+  must/filter/aggs/highlight, dialog view from PG by id; `history-architecture` figure), M12 ★ (outbox
+  vs CDC/Debezium closing the dual-write gap; index lag & rebuild via atomic alias swap + the
+  `outbox-indexer` sim: pure engine `lib/outboxIndexer.ts` + golden test — determinism, a burst builds
+  lag then drains, rebuild swaps the alias & serves the PG snapshot, idempotent re-index; hot/warm/cold
+  ISM tiering + `search-tiering` figure; async 500k-row exports via search_after/PIT; GDPR-delete as a
+  workflow across PG/index/S3/snapshots incl. crypto-shredding). +13 glossary terms (Full-text search,
+  Inverted index, Analyzer/tokenizer, tsvector/tsquery, BM25 relevance, OpenSearch, Faceted search,
+  Reindex/alias swap, Projection lag, Index tiering, Object storage (S3), search_after/PIT,
+  Crypto-shredding) → 82 total. Flipped **M14** topics 5–6 (04-pg-redis, 05-opensearch) preview → live
+  and corrected the stands table (postgres:18, ports, ✅). Playground **stand 05-pg-opensearch-s3**
+  (postgres:18-alpine + opensearchproject/opensearch:3.7.0 [security disabled, single-node] +
+  minio/minio [S3, `mc ready local` healthcheck]; plain `pg` + `@opensearch-project/opensearch` 3.x +
+  `@aws-sdk/client-s3`; scenarios: transactional outbox→indexer + idempotent redelivery,
+  delete+rebuild-from-PG + atomic alias swap, tenant-filter isolation + the leak, GDPR-delete across all
+  three stores). Facts web-verified 2026-07-16 (OpenSearch 3.7.0 current / 2.19.6 maint.;
+  OPENSEARCH_INITIAL_ADMIN_PASSWORD since 2.12, DISABLE_SECURITY_PLUGIN; opensearch-js 3.x; PG 18
+  websearch_to_tsquery/ts_rank/setweight + no Ukrainian config; MinIO archived-repo pinned tag + curl
+  removed → `mc ready local`; Debezium Outbox Event Router columns; GDPR Art. 17). Verification: guide
+  `npm run verify` green in scratch (build emits OutboxIndexerSim/HistoryArchitecture/SearchTiering
+  chunks); stand 05 `tsc --noEmit` green (installed `--ignore-scripts` in sandbox). Open items: owner
+  runs stand 05 with real Docker; s6 = Section VI (M13 + Transport Picker) + Section I (M1–M2) + polish.

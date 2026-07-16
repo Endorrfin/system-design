@@ -558,4 +558,109 @@ export const glossary: GlossaryEntry[] = [
     },
     seeAlso: ['Unique constraint'],
   },
+  // CHANGED (s5): Section V vocabulary (M11–M12 — search, sync, tiering, exports, GDPR).
+  {
+    term: 'Full-text search',
+    def: {
+      en: 'Searching document CONTENT by words and relevance, not by exact column match. In Postgres: to_tsvector/tsquery over a GIN index; in OpenSearch: an inverted index with BM25 ranking and per-language analyzers.',
+      uk: 'Пошук по ВМІСТУ документів за словами й релевантністю, а не за точним збігом колонки. У Postgres: to_tsvector/tsquery над GIN-index’ом; у OpenSearch: inverted index із BM25-ранжуванням і analyzer’ами на мову.',
+    },
+    seeAlso: ['Inverted index', 'BM25 relevance'],
+  },
+  {
+    term: 'Inverted index',
+    def: {
+      en: 'The core search data structure: a map from each term to the list of documents that contain it, so "which docs contain X" is a lookup instead of a full scan. The reason a search engine ranks billions of rows fast.',
+      uk: 'Ключова структура пошуку: відображення кожного терма на список документів, що його містять, тож «які документи містять X» — це lookup, а не повний скан. Причина, чому пошуковий рушій швидко ранжує мільярди рядків.',
+    },
+    seeAlso: ['Full-text search'],
+  },
+  {
+    term: 'Analyzer / tokenizer',
+    def: {
+      en: 'The text pipeline that turns raw text into searchable terms — lowercase, split, stem, drop stop-words — and is language-specific. Postgres ships no Ukrainian config; OpenSearch ships per-language analyzers, so ua and en are analyzed on separate sub-fields.',
+      uk: 'Текстовий конвеєр, що перетворює сирий текст на пошукові терми — lowercase, split, stem, викидання stop-words — і залежить від мови. Postgres не має української конфігурації; OpenSearch має analyzer’и на мову, тож ua й en аналізуються на окремих sub-fields.',
+    },
+    seeAlso: ['Full-text search', 'Inverted index'],
+  },
+  {
+    term: 'tsvector / tsquery',
+    def: {
+      en: 'Postgres full-text types: a document reduced to sorted lexemes (tsvector) matched against a parsed query (tsquery), indexed by GIN. websearch_to_tsquery parses raw user input without ever erroring; ts_rank orders hits (frequency, not BM25).',
+      uk: 'Full-text типи Postgres: документ, зведений до відсортованих лексем (tsvector), зіставлений із розібраним запитом (tsquery), індексований GIN. websearch_to_tsquery парсить сирий ввід без помилок; ts_rank впорядковує збіги (частота, не BM25).',
+    },
+    seeAlso: ['Full-text search', 'Inverted index'],
+  },
+  {
+    term: 'BM25 relevance',
+    def: {
+      en: 'The standard full-text ranking function (term frequency × inverse document frequency, normalized by document length) that OpenSearch uses by default. Postgres ts_rank is term-frequency only — the relevance gap that helps justify a dedicated search store.',
+      uk: 'Стандартна функція ранжування повнотексту (частота терма × обернена документна частота, нормалізована за довжиною документа), яку OpenSearch використовує за замовчуванням. Postgres ts_rank — лише частота: саме цей розрив у relevance допомагає виправдати окреме пошукове сховище.',
+    },
+    seeAlso: ['Full-text search'],
+  },
+  {
+    term: 'OpenSearch',
+    def: {
+      en: 'An open-source distributed search engine (an Elasticsearch fork): inverted index, BM25, per-language analyzers, and aggregations for facets. In Task 4 it is the derived, rebuildable search projection over Postgres — never the source of truth.',
+      uk: 'Опенсорсний розподілений пошуковий рушій (форк Elasticsearch): inverted index, BM25, analyzer’и на мову й aggregations для facets. У Задачі 4 це похідна, відбудовувана пошукова проєкція над Postgres — ніколи не source of truth.',
+    },
+    seeAlso: ['Source of truth', 'Derived store'],
+  },
+  {
+    term: 'Faceted search',
+    def: {
+      en: 'Returning counts per category (by channel, operator, tag, day) alongside the results so users can drill down. In OpenSearch these are aggregations returned in the same query; in Postgres they are a GROUP BY recomputed per query, with no facet engine.',
+      uk: 'Повернення лічильників за категоріями (за channel, operator, tag, днем) поруч із результатами, щоб користувач фільтрував углиб. У OpenSearch це aggregations у тому самому запиті; у Postgres — GROUP BY, перерахований на кожен запит, без facet-рушія.',
+    },
+    seeAlso: ['OpenSearch'],
+  },
+  {
+    term: 'Reindex / alias swap',
+    def: {
+      en: 'Rebuilding a search index into a fresh version and atomically repointing a read alias at it, so search cuts over with zero downtime. Safe precisely because the index is rebuildable from the source of truth — a bad mapping or corrupt shard becomes a routine reindex, not an incident.',
+      uk: 'Відбудова пошукового index’а в нову версію й атомарне перемикання read-alias’а на неї, тож пошук перемикається без downtime. Безпечно саме тому, що index відбудовується з source of truth — поганий mapping чи зіпсований шард стає рутинним reindex’ом, а не інцидентом.',
+    },
+    seeAlso: ['OpenSearch', 'Source of truth'],
+  },
+  {
+    term: 'Projection lag',
+    def: {
+      en: 'The delay between a write committing in the source of truth and appearing in a derived store (the search index). Bounded here to ≤30 s and drained by the indexer; expected under a broadcast wave, a problem only if it exceeds the SLA or never drains.',
+      uk: 'Затримка між комітом запису в source of truth і його появою в похідному сховищі (пошуковому index’і). Тут обмежена ≤30 с і зливається indexer’ом; очікувана під розсилковою хвилею, проблема лише якщо перевищує SLA або не зливається.',
+    },
+    seeAlso: ['Derived store', 'Outbox pattern'],
+  },
+  {
+    term: 'Index tiering (hot/warm/cold)',
+    def: {
+      en: 'Moving time-based indices across storage tiers by age — HOT (fast SSD, most queries) → WARM (cheaper, fewer replicas) → COLD (snapshot in S3) → delete — automated by OpenSearch ISM (min_index_age). Matches "fresh 3 months searched ~20× more" to the storage bill.',
+      uk: 'Переміщення індексів за часом крізь storage-тіри за віком — HOT (швидкий SSD, більшість запитів) → WARM (дешевше, менше реплік) → COLD (snapshot у S3) → delete — автоматизоване OpenSearch ISM (min_index_age). Узгоджує «свіжі 3 місяці шукають ~20× частіше» з рахунком за сховище.',
+    },
+    seeAlso: ['OpenSearch', 'Retention'],
+  },
+  {
+    term: 'Object storage (S3)',
+    def: {
+      en: 'A flat, HTTP key→blob store (Amazon S3; MinIO locally) for large, mostly-immutable objects: attachments, generated exports, and cold index snapshots. Cheap and durable, but not a database — no queries, no transactions, keys not rows.',
+      uk: 'Пласке HTTP-сховище ключ→blob (Amazon S3; MinIO локально) для великих, здебільшого незмінних об’єктів: вкладення, згенеровані експорти й cold-snapshot’и index’а. Дешеве й довговічне, але не база даних — без запитів, без транзакцій, ключі, а не рядки.',
+    },
+    seeAlso: ['Durability'],
+  },
+  {
+    term: 'search_after / PIT',
+    def: {
+      en: 'OpenSearch cursor pagination: a Point-in-Time (PIT) snapshot plus a sort-key cursor (search_after) to page deep result sets — like a 500k-row export — without the deep from/size limit (index.max_result_window, default 10k) that re-sorts every shard.',
+      uk: 'Курсорна пагінація OpenSearch: Point-in-Time (PIT) snapshot плюс курсор за ключем сортування (search_after), щоб гортати глибокі набори результатів — як експорт на 500 тис. рядків — без ліміту глибокого from/size (index.max_result_window, типово 10k), що пересортовує кожен шард.',
+    },
+    seeAlso: ['OpenSearch'],
+  },
+  {
+    term: 'Crypto-shredding',
+    def: {
+      en: 'Erasing data you cannot physically delete in time — an immutable S3 snapshot or archive — by encrypting each subject under a per-subject key and destroying the key, leaving the ciphertext permanently unreadable. A pragmatic GDPR right-to-erasure escape hatch.',
+      uk: 'Стирання даних, які не можна фізично видалити вчасно — незмінний S3-snapshot чи архів — шляхом шифрування кожного суб’єкта під per-subject ключем і знищення ключа, лишаючи ciphertext назавжди нечитабельним. Прагматичний вихід для GDPR-права на стирання.',
+    },
+    seeAlso: ['GDPR', 'PII'],
+  },
 ];

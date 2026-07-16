@@ -34,12 +34,15 @@ function highlight(title: string, match?: [number, number]) {
 
 export function TopBar() {
   const { lang, toggle, t } = useLang();
-  const { toggleSidebar, themeMode, setThemeMode } = useAppState(); // CHANGED (s3): dropped levelFilter
+  const { toggleSidebar, themeMode, setThemeMode } = useAppState();
   const [q, setQ] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [openResults, setOpenResults] = useState(false);
   const [active, setActive] = useState(0);
+  const [searchOpen, setSearchOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setResults(q.trim() ? search(q, lang, 8) : []);
@@ -47,8 +50,16 @@ export function TopBar() {
   }, [q, lang]);
 
   useEffect(() => {
+    if (searchOpen) inputRef.current?.focus();
+  }, [searchOpen]);
+
+  useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
-      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpenResults(false);
+      const target = e.target as Node;
+      if (boxRef.current && !boxRef.current.contains(target)) {
+        setOpenResults(false);
+        if (!toggleRef.current || !toggleRef.current.contains(target)) setSearchOpen(false);
+      }
     };
     document.addEventListener('mousedown', onDocClick);
     return () => document.removeEventListener('mousedown', onDocClick);
@@ -64,6 +75,7 @@ export function TopBar() {
     setQ('');
     setOpenResults(false);
     setActive(0);
+    setSearchOpen(false);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -78,11 +90,12 @@ export function TopBar() {
       if (results[active]) go(results[active]);
     } else if (e.key === 'Escape') {
       setOpenResults(false);
+      setSearchOpen(false);
     }
   };
 
   return (
-    <header className="topbar">
+    <header className={cx('topbar', searchOpen && 'search-open')}>
       <div className="topbar-left">
         <button
           className="btn btn-icon hamburger"
@@ -106,6 +119,7 @@ export function TopBar() {
             ⌕
           </span>
           <input
+            ref={inputRef}
             type="search"
             value={q}
             placeholder={t(ui.searchPlaceholder)}
@@ -164,8 +178,17 @@ export function TopBar() {
           <a href={hrefDecide()}>{t(ui.decide)}</a>
         </nav>
 
-        {/* CHANGED (s3): level filter removed from the header — no Staff content in the plan and the
-            5-button segment wrapped the bar to a 2nd row. Level badges still render on cards/sidebar. */}
+
+        <button
+          ref={toggleRef}
+          className="btn btn-icon search-toggle"
+          onClick={() => setSearchOpen((o) => !o)}
+          aria-label={t(ui.search)}
+          aria-expanded={searchOpen}
+          aria-controls="search-listbox"
+        >
+          <span aria-hidden="true">⌕</span>
+        </button>
 
         <button
           className="langtoggle"
