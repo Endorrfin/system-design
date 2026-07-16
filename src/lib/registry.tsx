@@ -18,6 +18,7 @@ export const sims: Record<string, ComponentType> = {
   'consumer-groups': lazyNamed(() => import('../components/sims/ConsumerGroupsSim'), 'ConsumerGroupsSim'), // s3 ★ M7
   'slot-race': lazyNamed(() => import('../components/sims/SlotRaceSim'), 'SlotRaceSim'), // s4 ★ M9
   'outbox-indexer': lazyNamed(() => import('../components/sims/OutboxIndexerSim'), 'OutboxIndexerSim'), // CHANGED (s5): ★ M12
+  'transport-picker': lazyNamed(() => import('../components/sims/TransportPickerSim'), 'TransportPickerSim'), // CHANGED (s6): ★ M13 (#/decide)
 };
 
 // ── Figures ──────────────────────────────────────────────────────────────────
@@ -28,6 +29,9 @@ export const figures: Record<string, ComponentType> = {
   'slot-states': lazyNamed(() => import('../components/figures/SlotStates'), 'SlotStates'), // s4 M10
   'history-architecture': lazyNamed(() => import('../components/figures/HistoryArchitecture'), 'HistoryArchitecture'), // CHANGED (s5): M11
   'search-tiering': lazyNamed(() => import('../components/figures/SearchTiering'), 'SearchTiering'), // CHANGED (s5): M12
+  'platform-architecture': lazyNamed(() => import('../components/figures/PlatformArchitecture'), 'PlatformArchitecture'), // CHANGED (s6): M1
+  'skeleton-method': lazyNamed(() => import('../components/figures/SkeletonMethod'), 'SkeletonMethod'), // CHANGED (s6): M2
+  'transport-decision': lazyNamed(() => import('../components/figures/TransportDecision'), 'TransportDecision'), // CHANGED (s6): M13
 };
 
 export const getSim = (key: string): ComponentType | undefined => sims[key];

@@ -115,8 +115,8 @@ export const ui = {
   // CHANGED (S24): Interview bank (#/interview) + spaced-repetition Review (#/review).
   interviewBank: { en: 'Interview', uk: 'Співбесіда' },
   interviewLede: {
-    en: 'Every interview question from all 36 modules in one place — filter by level, search, and tick off what you have already reviewed.',
-    uk: 'Усі питання для співбесіди з 36 модулів в одному місці — фільтруйте за рівнем, шукайте та відмічайте вже опрацьоване.',
+    en: 'Every interview question from all 14 modules in one place — filter by level, search, and tick off what you have already reviewed.',
+    uk: 'Усі питання для співбесіди з 14 модулів в одному місці — фільтруйте за рівнем, шукайте та відмічайте вже опрацьоване.',
   },
   interviewSearch: { en: 'Search questions & answers…', uk: 'Пошук питань і відповідей…' },
   interviewReviewed: { en: 'Reviewed', uk: 'Опрацьовано' },

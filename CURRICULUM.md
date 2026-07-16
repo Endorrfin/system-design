@@ -27,8 +27,8 @@ contract (reused verbatim across Tier‑1 guides). Levels: `beginner | middle | 
 ### Section I — Platform & method (`s0-context`)
 | # | id | Module | Level | Topics (deep‑links) | Sim | Status |
 |---|---|---|---|---|---|---|
-| 1 | `m1-platform-context` | The platform: Task A in five minutes | beginner | task‑a-flow · tenancy-and-channels · numbers-that-matter · what-tasks-reuse | — | ⬜ |
-| 2 | `m2-method` | The skeleton method | beginner | the-skeleton · reading-requirements-as-constraints · cost-of-a-duplicate-per-task | — | ⬜ |
+| 1 | `m1-platform-context` | The platform: Task A in five minutes | beginner | task‑a-flow · tenancy-and-channels · numbers-that-matter · what-tasks-reuse | `platform-architecture` fig | ✅ s6 |
+| 2 | `m2-method` | The skeleton method | beginner | the-skeleton · reading-requirements-as-constraints · cost-of-a-duplicate-per-task | `skeleton-method` fig | ✅ s6 |
 
 ### Section II — Task 1 · Smart Broadcasting (`s1-broadcasting`) — **golden chapter**
 | # | id | Module | Level | Topics | Sim | Status |
@@ -65,12 +65,12 @@ Figures shipped with s5: `history-architecture`, `search-tiering`.
 ### Section VI — Feel the tools (`s5-tooling`)
 | # | id | Module | Level | Topics (planned) | Sim | Status |
 |---|---|---|---|---|---|---|
-| 13 | `m13-transport-matrix` | Queue vs broker vs log: the decision matrix | middle | what-is-the-message · the-matrix · pg-redis-is-often-enough · when-nosql-earns-its-place | `transport-picker` (decide page) | ⬜ |
+| 13 | `m13-transport-matrix` | Queue vs broker vs log: the decision matrix | middle | what-is-the-message · the-matrix · pg-redis-is-often-enough · when-nosql-earns-its-place | ★ `transport-picker` (decide page) | ✅ s6 |
 | 14 | `m14-playground` | The playground handbook | middle | how-to-run · bullmq-stand · rabbitmq-stand · kafka-stand · pg-redis-stand · opensearch-stand | — | ✅ handbook (all 5 stands live; topics 5–6 flipped s5) |
 
 ## E. Totals & asset budget
-**6 sections · 14 modules · ~5 signature sims** (dispatch-pacing ✅, consumer-groups ✅, slot-race ✅,
-outbox-indexer ✅, transport-picker) · **~10 figures** (6 ✅). ~56 topics planned.
+**6 sections · 14 modules · 5 signature sims** (dispatch-pacing ✅, consumer-groups ✅, slot-race ✅,
+outbox-indexer ✅, transport-picker ✅) · **9 figures ✅**. All 14 modules authored (s6).
 
 ## F. Build order
 1. ✅ **s1 (this session):** scaffold + shell port + golden chapter = Section II complete
@@ -83,5 +83,9 @@ outbox-indexer ✅, transport-picker) · **~10 figures** (6 ✅). ~56 topics pla
 5. ✅ **s5:** Section V (M11–M12 authored) + `outbox-indexer` sim (+ engine + golden test) +
    `history-architecture`/`search-tiering` figures + playground stand 05 (pg-opensearch-s3) + 13
    glossary terms + M14 topics 5–6 flipped to live.
-6. **s6 (next):** Section VI (M13 matrix + Transport Picker on `#/decide`), Section I (M1–M2), polish,
-   study tools (flashcards/quiz/interview) if desired, meta split when bundle size warrants.
+6. ✅ **s6:** Section VI M13 (queue vs broker vs log) + the **Transport Picker** on `#/decide`
+   (`transport-picker` sim + engine + golden test) + Section I (M1 platform context, M2 the skeleton
+   method) + 3 figures (`platform-architecture`, `skeleton-method`, `transport-decision`) + 6 glossary
+   terms (88 total) + polish. **All 14 modules now authored.**
+7. **s7 (next, optional):** study tools (flashcards/quiz/interview/review), the meta code-split when
+   bundle size warrants, and a PDF pack — the remaining deferred tracks.
