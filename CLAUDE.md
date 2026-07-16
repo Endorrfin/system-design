@@ -50,7 +50,7 @@ Full map with topics: `CURRICULUM.md` (authoritative).
 
 ## 6. Signature interactives + diagram‑first baseline
 ~5 signature sims: `dispatch-pacing` ✅ (M4) · `consumer-groups` ✅ (M7) · `slot-race` ✅ (M9) ·
-`outbox-indexer` (M12) · `transport-picker` (`#/decide`, M13). Each sim: **pure engine in
+`outbox-indexer` ✅ (M12) · `transport-picker` ✅ (`#/decide`, M13). Each sim: **pure engine in
 `src/lib/*` + `scripts/test-<name>.ts` golden test**, deterministic (no randomness), play/pause/step,
 `prefers-reduced-motion` step‑only fallback, ARIA + live region. Diagrams: crisp SVG components in
 `components/figures/*` with CSS‑var colors.
@@ -104,7 +104,9 @@ smoke → build → upload `dist` → deploy. `concurrency: cancel-in-progress: 
 s1 ✅ scaffold + shell port + Section II golden (M3–M5 + dispatch-pacing + 2 figures + glossary 50) →
 s2 ✅ `_playground/` stands 01–03 (BullMQ/RabbitMQ/Kafka) + M14 draft → s3 ✅ Section III (M6–M8) +
 consumer-groups sim → s4 ✅ Section IV (M9–M10) + slot-race sim + stand 04 → s5 ✅ Section V
-(M11–M12) + outbox-indexer sim + stand 05 → **s6 (next)** Section VI (M13 + Transport Picker) + Section I (M1–M2) + polish.
+(M11–M12) + outbox-indexer sim + stand 05 → s6 ✅ Section VI M13 (queue vs broker vs log) + the
+Transport Picker on `#/decide` + Section I (M1–M2) + 3 figures + 6 glossary terms + polish (all 14
+modules authored) → **s7 (next)** study tools (flashcards/quiz/interview/review) and/or the meta split, as desired.
 
 ## 14. Status / progress log
 - **s1 (2026-07-16)** — Scaffolded via guide-factory; ported the Tier‑1 shell from
@@ -184,3 +186,28 @@ consumer-groups sim → s4 ✅ Section IV (M9–M10) + slot-race sim + stand 04 
   `npm run verify` green in scratch (build emits OutboxIndexerSim/HistoryArchitecture/SearchTiering
   chunks); stand 05 `tsc --noEmit` green (installed `--ignore-scripts` in sandbox). Open items: owner
   runs stand 05 with real Docker; s6 = Section VI (M13 + Transport Picker) + Section I (M1–M2) + polish.
+- **s6 (2026-07-16)** — Authored **Section VI / M13** (queue vs broker vs log — the decision matrix)
+  and **Section I** (M1 platform context, M2 the skeleton method), completing all 14 modules and
+  retiring the `stub()` factory. M13 ★: the trichotomy (what IS the message → work/queue · event/log ·
+  row/database), the transport matrix (PG+Redis · BullMQ · RabbitMQ · Kafka across
+  delay/priority/rate-limit/retry/fan-out/replay/ordering/retention/throughput/ops), "PG+Redis is
+  often enough" (SKIP LOCKED as a competing-consumer queue, LISTEN/NOTIFY, `due_at`), and "when NoSQL
+  earns its place" (a rebuildable projection, never the first source of truth). Built the
+  **transport-picker** interactive: pure engine `lib/transportPicker.ts` — 8 requirement axes scored
+  one at a time, where hard constraints DISQUALIFY (a row rules out every broker; a replay clause
+  rules out both queues) — + golden test `scripts/test-transport-picker.ts` (the four tasks resolve to
+  BullMQ/Kafka/PG+Redis/RabbitMQ; strict winners; ruled-out sink last) + `TransportPickerSim` + a
+  themed `DecidePage` wired to `#/decide` (replacing the ComingSoon placeholder; also embedded in M13).
+  M1: the Task A flow (webhook → PG source of truth → AI agent/operator → outbound), tenancy/channels,
+  the numbers table, and the four-tasks-as-satellites map. M2: the 7-step skeleton, reading
+  requirements as constraints, and the signature "cost of a duplicate inverts across tasks" table
+  (at-most-once vs at-least-once vs exactly-one-row; no exactly-once transport, only an idempotent
+  effect). +3 figures (`platform-architecture`, `skeleton-method`, `transport-decision`) → 9 total;
+  +6 glossary terms (Work queue, Message broker, Competing consumers, Pub/sub, Delivery semantics,
+  Back-of-the-envelope estimation) → 88 total; fixed the interview lede's stale "36 modules" → 14.
+  Facts reused from the s1–s5 web-verified matrix (BullMQ v5 delay/priority/limiter; RabbitMQ 4.3
+  native priorities + delayed-message plugin; Kafka has no per-message delay/priority — KIP-349;
+  PostgreSQL 18 SKIP LOCKED + LISTEN/NOTIFY), re-confirmed 2026-07. Verification: `npm run verify`
+  green in a scratch copy (typecheck, lint, check:data 6 sections/14 modules, 5 engine golden tests,
+  smoke = 5 sims + 9 figures + DecidePage in EN+UK, build). Open items: study tools
+  (flashcards/quiz/interview/review) + the meta code-split are the remaining deferred track (s7).

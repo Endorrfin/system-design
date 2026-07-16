@@ -17,14 +17,16 @@ hero simulators.
   - **Task 2 · AI QC** — 100% of dialogs scored by an LLM over a Kafka event log with 30-day replay *(live)*;
   - **Task 3 · Slot booking** — one hot slot, dozens of concurrent buyers, pure ACID on PG+Redis *(live)*;
   - **Task 4 · Dialog history** — 2 years, full-text search (PG + OpenSearch + S3), exports, GDPR *(live)*.
-- **★ Signature interactives** — four simulators ship now: `dispatch-pacing` (per-channel token
+- **★ Signature interactives** — five simulators ship now: `dispatch-pacing` (per-channel token
   budgets, preempting OTP, crash under at-most-once vs at-least-once), `consumer-groups` (partitions,
   fan-out, rebalance, lag & replay), `slot-race` (naive overbook vs unique constraint vs
-  FOR UPDATE/advisory on one hot slot), and `outbox-indexer` (transactional outbox → indexer lag,
-  idempotent re-index, and rebuild-with-alias-swap for a disposable OpenSearch projection).
+  FOR UPDATE/advisory on one hot slot), `outbox-indexer` (transactional outbox → indexer lag,
+  idempotent re-index, and rebuild-with-alias-swap for a disposable OpenSearch projection), and
+  `transport-picker` (**at `#/decide`** — answer the requirements, watch queue/broker/log/PG+Redis
+  get scored and ruled out one axis at a time).
 - **Bilingual** at the data layer — every string is `{ en, uk }`; technical terms stay English in both.
 - Tasks-overview landing, collapsible sidebar, global search, a level filter, a mental-models
-  gallery, an 82-term glossary.
+  gallery, an 88-term glossary, and a **Transport Picker** decision tool (`#/decide`).
 - **`_playground/`** — runnable docker-compose + TypeScript stands to touch what the guide teaches:
   **all five ship now — 01-bullmq, 02-rabbitmq, 03-kafka, 04-pg-redis, 05-pg-opensearch-s3**. Each
   stand has a "What to feel" checklist.
@@ -57,9 +59,9 @@ src/
   data/        concepts.ts (SSOT) · modules/ · meta.ts · glossary · mentalModels · types
   i18n/        ui strings + EN/UA language provider
   theme/       tokens.css · global.css · components.css
-  lib/         hashRouter · search · registry (sims + figures) · dispatchPacing engine · appState
+  lib/         hashRouter · search · registry (sims + figures) · engines (dispatchPacing · consumerGroups · slotRace · outboxIndexer · transportPicker) · appState
   components/  layout/ · module/ · pages/ · sims/ · figures/
-scripts/       check-data.ts · run-tests.ts · smoke.ts · test-dispatch-pacing.ts
+scripts/       check-data.ts · run-tests.ts · smoke.ts · test-*.ts (5 engine golden tests)
 _playground/   docker-compose + TS stands: 01-bullmq · 02-rabbitmq · 03-kafka (s2) · 04-pg-redis (s4) · 05-pg-opensearch-s3 (s5) — all ✅
 ```
 
@@ -69,10 +71,12 @@ key, and register new widgets in `src/lib/registry.tsx`. Author EN first, UA sec
 `npm run verify`.
 
 ## Status
-Sections **II–V (Tasks 1–4) authored** (M3–M12) with four hero simulators (`dispatch-pacing`,
-`consumer-groups`, `slot-race`, `outbox-indexer`), six figures, an 82-term glossary, and all five
-`_playground/` stands (01–05). Section I (M1–M2) and Section VI's Transport Picker (M13) remain
-navigable stubs for s6 (see `CURRICULUM.md` §F).
+**All six sections authored (M1–M14).** s6 landed Section I (M1 platform context, M2 the skeleton
+method) and Section VI's M13 (queue vs broker vs log) with the **★ Transport Picker** at `#/decide` —
+the fifth hero simulator — plus three figures (`platform-architecture`, `skeleton-method`,
+`transport-decision`), six new glossary terms (**88 total**), and its engine golden test. Five hero
+simulators, nine figures, all five `_playground/` stands (01–05). Study tools (flashcards / quiz /
+interview / review) are the one deferred track (see `CURRICULUM.md` §F).
 
 ---
 
@@ -92,9 +96,10 @@ models і hero-симулятори.
 QC** — 100% діалогів через Kafka-лог із replay за 30 днів; **Задача 3 · Бронювання слотів** —
 гарячий слот під конкуренцією, чистий ACID на PG+Redis; **Задача 4 · Історія діалогів** — 2 роки,
 повнотекстовий пошук (PG + OpenSearch + S3), експорти, GDPR *(готово)*. **★ Signature-інтерактиви** —
-чотири симулятори вже в гайді: `dispatch-pacing`, `consumer-groups`, `slot-race`, `outbox-indexer`.
-**Двомовність** на шарі даних; технічні терміни лишаються англійською. Landing-огляд задач, sidebar,
-глобальний пошук, фільтр рівня, галерея mental models, глосарій на 82 терміни. **`_playground/`** —
+пʼять симуляторів: `dispatch-pacing`, `consumer-groups`, `slot-race`, `outbox-indexer` і
+`transport-picker` (**на `#/decide`**). **Двомовність** на шарі даних; технічні терміни лишаються
+англійською. Landing-огляд задач, sidebar, глобальний пошук, фільтр рівня, галерея mental models,
+глосарій на 88 термінів, інструмент **Transport Picker** (`#/decide`). **`_playground/`** —
 запускабельні docker-compose + TS стенди: **усі пʼять уже готові — 01-bullmq, 02-rabbitmq, 03-kafka,
 04-pg-redis, 05-pg-opensearch-s3**. У кожного стенда — чекліст «What to feel».
 

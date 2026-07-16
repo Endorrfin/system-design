@@ -1,4 +1,6 @@
-import type { Level, Localized, Module, Section } from './types';
+import type { Module, Section } from './types';
+import { m1 } from './modules/m1-platform-context'; // CHANGED (s6): Section I authored
+import { m2 } from './modules/m2-method'; // CHANGED (s6): Section I authored
 import { m3 } from './modules/m3-broadcast-model';
 import { m4 } from './modules/m4-broadcast-pipeline';
 import { m5 } from './modules/m5-broadcast-failures';
@@ -9,6 +11,7 @@ import { m9 } from './modules/m9-booking-concurrency'; // CHANGED (s4): ★ slot
 import { m10 } from './modules/m10-booking-holds'; // CHANGED (s4): authored
 import { m11 } from './modules/m11-history-derived'; // CHANGED (s5): Section V authored
 import { m12 } from './modules/m12-history-sync-gdpr'; // CHANGED (s5): ★ outbox-indexer sim
+import { m13 } from './modules/m13-transport-matrix'; // CHANGED (s6): ★ transport-picker sim
 import { m14 } from './modules/m14-playground'; // CHANGED (s2): M14 draft authored
 
 /*
@@ -58,70 +61,12 @@ export const sections: Section[] = [
   },
 ];
 
-// ── Stub factory for not-yet-authored modules (navigable skeleton) ───────────────────────────────
-type StubSpec = {
-  id: string;
-  num: number;
-  section: string;
-  order: number;
-  level: Level;
-  signature?: boolean;
-  title: Localized;
-  tagline: Localized;
-  mentalModel: Localized;
-  readMins: number;
-  seeAlso?: string[];
-};
-
-function stub(spec: StubSpec): Module {
-  return {
-    ...spec,
-    topics: [],
-    keyPoints: [],
-    pitfalls: [],
-    seeAlso: spec.seeAlso ?? [],
-    sources: [],
-  };
-}
-
-// ── The full module map (M3–M8 authored + M14 draft; M1–M2, M9–M13 stubs) ────────────────────────
+// ── The full module map — all 14 authored ────────────────────────────────────────────────────────
+// CHANGED (s6): Section I (M1–M2) and Section VI (M13) landed; the stub() factory retired — every
+// module now carries real topics, so the navigable skeleton is fully filled in.
 export const modules: Module[] = [
-  stub({
-    id: 'm1-platform-context',
-    num: 1,
-    section: 's0-context',
-    order: 1,
-    level: 'beginner',
-    title: { en: 'The platform: Task A in five minutes', uk: 'Платформа: задача A за пʼять хвилин' },
-    tagline: {
-      en: 'Multi-tenant messaging (TG/Viber/IG/Email), an AI agent, operators — the context every task builds on.',
-      uk: 'Multi-tenant месенджинг (TG/Viber/IG/Email), AI-агент, оператори — контекст, на якому стоять усі задачі.',
-    },
-    mentalModel: {
-      en: 'One inbound pipeline, one source of truth, many channels — every later task is a satellite of this core.',
-      uk: 'Один inbound-пайплайн, один source of truth, багато каналів — кожна наступна задача є супутником цього ядра.',
-    },
-    readMins: 8,
-    seeAlso: ['m2-method'],
-  }),
-  stub({
-    id: 'm2-method',
-    num: 2,
-    section: 's0-context',
-    order: 2,
-    level: 'beginner',
-    title: { en: 'The skeleton method', uk: 'Метод-скелет' },
-    tagline: {
-      en: 'Requirements → entities → schema → data flow → deep dive → failures/scale → trade-offs: the walk every task follows.',
-      uk: 'Вимоги → сутності → схема → потік даних → deep dive → відмови/масштаб → trade-offs: маршрут кожної задачі.',
-    },
-    mentalModel: {
-      en: 'A system-design answer is a guided walk through constraints — the skeleton keeps you from touring components instead.',
-      uk: 'Відповідь у system design — це проведена екскурсія обмеженнями; скелет не дає зʼїхати в екскурсію компонентами.',
-    },
-    readMins: 7,
-    seeAlso: ['m1-platform-context', 'm3-broadcast-model'],
-  }),
+  m1, // CHANGED (s6): stub → authored
+  m2, // CHANGED (s6): stub → authored
   m3,
   m4,
   m5,
@@ -132,24 +77,7 @@ export const modules: Module[] = [
   m10, // CHANGED (s4): stub → authored
   m11, // CHANGED (s5): stub → authored
   m12, // CHANGED (s5): stub → authored (★ outbox-indexer)
-  stub({
-    id: 'm13-transport-matrix',
-    num: 13,
-    section: 's5-tooling',
-    order: 1,
-    level: 'middle',
-    title: { en: 'Queue vs broker vs log: the decision matrix', uk: 'Черга проти брокера проти логу: матриця рішень' },
-    tagline: {
-      en: 'BullMQ, RabbitMQ, Kafka, plain PG+Redis — one table of "when which is honest", distilled from all four tasks.',
-      uk: 'BullMQ, RabbitMQ, Kafka, чистий PG+Redis — одна таблиця «коли що чесно», дистильована з чотирьох задач.',
-    },
-    mentalModel: {
-      en: 'Ask what the message IS: work to finish → queue; event that happened → log; row that must not conflict → database.',
-      uk: 'Спитай, чим Є повідомлення: робота, яку треба завершити, → черга; подія, що сталася, → лог; рядок без конфліктів → база.',
-    },
-    readMins: 10,
-    seeAlso: ['m5-broadcast-failures', 'm6-event-log', 'm9-booking-concurrency', 'm14-playground'],
-  }),
+  m13, // CHANGED (s6): stub → authored (★ transport-picker)
   m14, // CHANGED (s2): stub → authored draft (stands 01–03 live; topics 5–6 preview s4/s5)
 ];
 

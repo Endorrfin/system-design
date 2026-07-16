@@ -72,6 +72,7 @@ const SIM_CANARIES: Record<string, string[]> = {
   ConsumerGroupsSim: ['P0', 'qc-live'], // CHANGED (s3): technical canaries (stay English in both langs)
   SlotRaceSim: ['B0', 'FOR UPDATE'], // CHANGED (s4): technical canaries (stay English in both langs)
   OutboxIndexerSim: ['OpenSearch', 'outbox'], // CHANGED (s5): ★ M12 canaries (stay English in both langs)
+  TransportPickerSim: ['Kafka', 'BullMQ'], // CHANGED (s6): ★ M13 canaries (product names stay English in both langs)
 };
 const FIG_CANARIES: Record<string, string[]> = {
   BroadcastArchitecture: ['PostgreSQL', 'Pacer'],
@@ -80,6 +81,9 @@ const FIG_CANARIES: Record<string, string[]> = {
   SlotStates: ['HELD', 'BOOKED'], // CHANGED (s4)
   HistoryArchitecture: ['PostgreSQL', 'OpenSearch', 'S3'], // CHANGED (s5)
   SearchTiering: ['HOT', 'COLD'], // CHANGED (s5)
+  PlatformArchitecture: ['PostgreSQL', 'Webhook'], // CHANGED (s6): M1
+  SkeletonMethod: ['deep dive', 'trade-offs'], // CHANGED (s6): M2
+  TransportDecision: ['Kafka', 'BullMQ'], // CHANGED (s6): M13
 };
 
 async function main(): Promise<void> {
@@ -148,11 +152,13 @@ async function main(): Promise<void> {
   const { GlossaryPage } = await import("../src/components/pages/GlossaryPage");
   const { MentalModelsPage } = await import("../src/components/pages/MentalModelsPage");
   const { ComingSoon } = await import("../src/components/pages/ComingSoon");
+  const { DecidePage } = await import("../src/components/pages/DecidePage"); // CHANGED (s6): Transport Picker page
   for (const lang of langs) {
     check("LandingPage", h(LandingPage), lang, 1500, lang === "en" ? ["Smart Broadcasting"] : []);
     check("GlossaryPage", h(GlossaryPage), lang, 1500, ["Idempotency"]);
     check("MentalModelsPage", h(MentalModelsPage), lang, 1000);
     check("ComingSoon", h(ComingSoon), lang, 100);
+    check("DecidePage", h(DecidePage), lang, 1000, ["Kafka", "BullMQ"]); // CHANGED (s6)
   }
 
   // ── Layer C: per-module page header/TOC/nav for all modules (stubs render the roadmap note) ────────

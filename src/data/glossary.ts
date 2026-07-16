@@ -663,4 +663,53 @@ export const glossary: GlossaryEntry[] = [
     },
     seeAlso: ['GDPR', 'PII'],
   },
+  // CHANGED (s6): terms surfaced by Section I (M1–M2) and Section VI (M13).
+  {
+    term: 'Work queue',
+    def: {
+      en: 'A transport where each message is a unit of work handled once by exactly one of N competing workers, then acknowledged and removed. The counterpart to an event log; BullMQ and RabbitMQ are work queues. Reach for it when the message is “do this, once”.',
+      uk: 'Транспорт, де кожне повідомлення — одиниця роботи, яку раз обробляє рівно один з N конкурентних workers, після чого acknowledge і видалення. Протилежність логу подій; BullMQ і RabbitMQ — work queues. Береться, коли повідомлення — «зроби це, раз».',
+    },
+    seeAlso: ['Competing consumers', 'Event log', 'DLQ', 'Message broker'],
+  },
+  {
+    term: 'Message broker',
+    def: {
+      en: 'Middleware that accepts, routes and buffers messages between producers and consumers, with delivery bookkeeping (acks, redelivery, DLX) as its product — RabbitMQ is the canonical example. Distinct from a library-on-Redis (BullMQ) and from a log (Kafka), which retains history rather than routing and forgetting.',
+      uk: 'Проміжне ПЗ, що приймає, маршрутизує й буферизує повідомлення між producers і consumers, а його продукт — облік доставки (acks, redelivery, DLX); RabbitMQ — канонічний приклад. Відрізняється від бібліотеки-на-Redis (BullMQ) і від логу (Kafka), який зберігає історію, а не маршрутизує-й-забуває.',
+    },
+    seeAlso: ['Work queue', 'Exchange', 'Binding', 'Event log'],
+  },
+  {
+    term: 'Competing consumers',
+    def: {
+      en: 'A queue pattern where N workers share one queue and each message is delivered to exactly one of them — load-balancing work across consumers. The opposite of a log’s consumer groups, where every group sees every message. `SELECT … FOR UPDATE SKIP LOCKED` gives the same pattern on a plain table.',
+      uk: 'Патерн черги, де N workers ділять одну чергу, і кожне повідомлення доставляється рівно одному з них — балансування роботи між consumers. Протилежність consumer groups логу, де кожна група бачить кожне повідомлення. `SELECT … FOR UPDATE SKIP LOCKED` дає той самий патерн на звичайній таблиці.',
+    },
+    seeAlso: ['Work queue', 'Consumer group', 'SKIP LOCKED'],
+  },
+  {
+    term: 'Pub/sub',
+    def: {
+      en: 'Publish–subscribe: a producer emits a message without knowing who (if anyone) will read it, and any number of subscribers receive it. A broker does this with a fanout/topic exchange (deliver-and-forget); a log generalizes it with retained, replayable history and independent offsets.',
+      uk: 'Publish–subscribe: producer емітить повідомлення, не знаючи, хто (якщо взагалі) його прочитає, а будь-яка кількість підписників його отримує. Брокер робить це через fanout/topic exchange (доставив-і-забув); лог узагальнює це збереженою, replay-придатною історією й незалежними offsets.',
+    },
+    seeAlso: ['Fan-out', 'Event log', 'Exchange'],
+  },
+  {
+    term: 'Delivery semantics',
+    def: {
+      en: 'The guarantee a transport gives about how many times a message is delivered: at-most-once (may lose, never duplicate), at-least-once (never lose, may duplicate), or exactly-once (an effect achieved by idempotency or a transaction, not a network mode). Chosen per message by which error is worse — a loss or a duplicate.',
+      uk: 'Гарантія транспорту щодо того, скільки разів доставляється повідомлення: at-most-once (може втратити, ніколи дубль), at-least-once (ніколи не втратить, може дубль) чи exactly-once (ефект, досягнутий ідемпотентністю або транзакцією, а не мережевий режим). Обирається на кожне повідомлення тим, яка помилка гірша — втрата чи дубль.',
+    },
+    seeAlso: ['At-least-once', 'At-most-once', 'Exactly-once', 'Idempotency'],
+  },
+  {
+    term: 'Back-of-the-envelope estimation',
+    def: {
+      en: 'Order-of-magnitude sizing done early — messages/second, gigabytes, dollars — that turns a vague adjective (“at scale”, “fast”) into a number, and the number into a component choice. The first move of the skeleton method: design against the peak the estimate reveals, not the average.',
+      uk: 'Оцінка за порядком величини, зроблена рано — повідомлень/с, гігабайти, долари — що перетворює розпливчастий прикметник («на масштабі», «швидко») в число, а число — у вибір компонента. Перший хід методу-скелета: проєктувати проти піку, який показує оцінка, а не проти середнього.',
+    },
+    seeAlso: ['Throughput', 'Latency', 'SLA'],
+  },
 ];
