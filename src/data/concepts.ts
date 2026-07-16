@@ -2,6 +2,7 @@ import type { Level, Localized, Module, Section } from './types';
 import { m3 } from './modules/m3-broadcast-model';
 import { m4 } from './modules/m4-broadcast-pipeline';
 import { m5 } from './modules/m5-broadcast-failures';
+import { m14 } from './modules/m14-playground'; // CHANGED (s2): M14 draft authored
 
 /*
  * concepts.ts — the thin aggregator (SSOT entry point, standard §4.4).
@@ -264,24 +265,7 @@ export const modules: Module[] = [
     readMins: 10,
     seeAlso: ['m5-broadcast-failures', 'm6-event-log', 'm9-booking-concurrency', 'm14-playground'],
   }),
-  stub({
-    id: 'm14-playground',
-    num: 14,
-    section: 's5-tooling',
-    order: 2,
-    level: 'middle',
-    title: { en: 'The playground handbook', uk: 'Хендбук playground’а' },
-    tagline: {
-      en: 'docker-compose stands for BullMQ, RabbitMQ, Kafka, PG+Redis and PG+OpenSearch+S3 — what to run and what to feel.',
-      uk: 'docker-compose стенди для BullMQ, RabbitMQ, Kafka, PG+Redis і PG+OpenSearch+S3 — що запускати і що відчути.',
-    },
-    mentalModel: {
-      en: 'You do not understand a broker until you have killed its consumer mid-batch and watched what happens — the stands exist for that.',
-      uk: 'Ти не розумієш брокер, доки не вбив його consumer посеред батча і не подивився, що станеться, — стенди існують саме для цього.',
-    },
-    readMins: 9,
-    seeAlso: ['m13-transport-matrix'],
-  }),
+  m14, // CHANGED (s2): stub → authored draft (stands 01–03 live; topics 5–6 preview s4/s5)
 ];
 
 // ── Lookups ──────────────────────────────────────────────────────────────────────────────────────

@@ -62,7 +62,7 @@ Figures shipped with s1: `broadcast-architecture`, `fallback-chain`.
 | # | id | Module | Level | Topics (planned) | Sim | Status |
 |---|---|---|---|---|---|---|
 | 13 | `m13-transport-matrix` | Queue vs broker vs log: the decision matrix | middle | what-is-the-message · the-matrix · pg-redis-is-often-enough · when-nosql-earns-its-place | `transport-picker` (decide page) | ⬜ |
-| 14 | `m14-playground` | The playground handbook | middle | how-to-run · bullmq-stand · rabbitmq-stand · kafka-stand · pg-redis-stand · opensearch-stand | — | ⬜ |
+| 14 | `m14-playground` | The playground handbook | middle | how-to-run · bullmq-stand · rabbitmq-stand · kafka-stand · pg-redis-stand · opensearch-stand | — | 🟡 draft s2 (stands 01–03 topics authored; 04–05 topics are previews until s4/s5) |
 
 ## E. Totals & asset budget
 **6 sections · 14 modules · ~5 signature sims** (dispatch-pacing ✅, consumer-groups, slot-race,
@@ -71,7 +71,8 @@ outbox-indexer, transport-picker) · **~10 figures** (2 ✅). ~56 topics planned
 ## F. Build order
 1. ✅ **s1 (this session):** scaffold + shell port + golden chapter = Section II complete
    (M3–M5, `dispatch-pacing` sim + engine + golden test, 2 figures, glossary seed 50 terms).
-2. **s2:** `_playground/` stands 01–03 (BullMQ, RabbitMQ, Kafka) + M14 draft — the "touch it" track.
+2. ✅ **s2:** `_playground/` stands 01–03 (BullMQ, RabbitMQ, Kafka: compose + scenarios + "What to
+   feel" checklists) + M14 draft (4 topics authored, 2 previews) + 7 glossary terms — the "touch it" track.
 3. **s3:** Section III (M6–M8) + `consumer-groups` sim; playground stand 03 feeds the examples.
 4. **s4:** Section IV (M9–M10) + `slot-race` sim + playground stand 04 (pg-redis booking race).
 5. **s5:** Section V (M11–M12) + `outbox-indexer` sim + playground stand 05 (pg-opensearch-s3).

@@ -1,0 +1,13 @@
+# 01-bullmq — infra: just Redis. BullMQ is a library inside Node, not a server.
+# That asymmetry IS the first lesson: compare with 02 (RabbitMQ server) and 03 (Kafka cluster).
+services:
+  redis:
+    image: redis:8-alpine # Redis 8, arm64 OK (M4 claims verified against Redis 8 + BullMQ v5)
+    container_name: sdg-01-redis
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 2s
+      retries: 15
