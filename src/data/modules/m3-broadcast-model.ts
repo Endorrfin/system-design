@@ -375,7 +375,7 @@ CREATE TABLE campaign_counters (
       level: 'senior',
     },
   ],
-  seeAlso: ['m4-broadcast-pipeline', 'm5-broadcast-failures', 'm13-transport-matrix'],
+  seeAlso: ['m2-method', 'm4-broadcast-pipeline', 'm5-broadcast-failures', 'm13-transport-matrix'],
   sources: [
     { title: 'Telegram Bot API FAQ — broadcasting limits (~30 msg/s free)', url: 'https://core.telegram.org/bots/faq#broadcasting-to-users' },
     { title: 'Telegram Bot API changelog — paid broadcasts (up to 1000 msg/s)', url: 'https://core.telegram.org/bots/api-changelog#october-31-2024' },

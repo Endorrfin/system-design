@@ -251,7 +251,7 @@ await consumer.run({
       level: 'staff',
     },
   ],
-  seeAlso: ['m7-consumers-replay', 'm4-broadcast-pipeline', 'm11-history-derived'],
+  seeAlso: ['m7-consumers-replay', 'm4-broadcast-pipeline', 'm11-history-derived', 'm13-transport-matrix'],
   sources: [
     { title: 'OpenAI — Batch API (≈50% cheaper, separate enqueued-token quota, 24 h window)', url: 'https://developers.openai.com/api/docs/guides/batch' },
     { title: 'OpenAI — Rate limits (RPM/TPM by tier)', url: 'https://developers.openai.com/api/docs/guides/rate-limits' },

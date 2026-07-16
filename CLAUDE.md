@@ -211,3 +211,9 @@ modules authored) → **s7 (next)** study tools (flashcards/quiz/interview/revie
   green in a scratch copy (typecheck, lint, check:data 6 sections/14 modules, 5 engine golden tests,
   smoke = 5 sims + 9 figures + DecidePage in EN+UK, build). Open items: study tools
   (flashcards/quiz/interview/review) + the meta code-split are the remaining deferred track (s7).
+- **s6 · audit/polish (2026-07-16)** — post-s6 sweep (see `AUDIT.md`): fixed the README EN live-URL to
+  match `homepage`, added the missing M8→M13 and M3→M2 `seeAlso` cross-links, and added list/group ARIA
+  semantics to the Transport Picker (ranking + requirement groups). Verified clean: figures a11y (9/9),
+  CSS-var-only theming, no TODO/console.log, consistent counts (6·14·5·88), mobile reflow (390 px). `npm
+  run verify` green. Deferred (own sessions): the meta code-split (eager `index` ~597 kB / gzip ~198 kb),
+  study tools, and **Transport Compass** — the general decoupled picker (spec: `TRANSPORT-PICKER-V2-SPEC.md`).
