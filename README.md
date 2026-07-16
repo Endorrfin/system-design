@@ -4,7 +4,7 @@ A deep, interactive, **bilingual (EN / UA)** guide to *system design through fou
 multi-tenant messaging platform* — taught with prose **plus** diagrams, tables, mental models and
 hero simulators.
 
-**Live:** https://endorrfin.github.io/system-design-comprehensive-guide/
+**Live:** https://endorrfin.github.io/system-design/
 **Author:** Vasyl Krupka · Senior Fullstack Engineer · 🇺🇦
 
 ---
@@ -22,8 +22,9 @@ hero simulators.
 - **Bilingual** at the data layer — every string is `{ en, uk }`; technical terms stay English in both.
 - Tasks-overview landing, collapsible sidebar, global search, a level filter, a mental-models
   gallery, a 50-term glossary.
-- **`_playground/`** *(sessions s2+)* — runnable docker-compose + NestJS stands: BullMQ, RabbitMQ,
-  Kafka, PG+Redis booking race, PG+OpenSearch+S3 — to touch what the guide teaches.
+- **`_playground/`** — runnable docker-compose + TypeScript stands to touch what the guide teaches:
+  **01-bullmq, 02-rabbitmq, 03-kafka ship now (s2)**; 04 PG+Redis booking race and
+  05 PG+OpenSearch+S3 arrive with their sections (s4/s5). Each stand has a "What to feel" checklist.
 
 ## Tech
 Vite + React 19 + TypeScript (strict). No router library — a tiny hash router (`#/m/<module>/<topic>`) +
@@ -56,7 +57,7 @@ src/
   lib/         hashRouter · search · registry (sims + figures) · dispatchPacing engine · appState
   components/  layout/ · module/ · pages/ · sims/ · figures/
 scripts/       check-data.ts · run-tests.ts · smoke.ts · test-dispatch-pacing.ts
-_playground/   docker-compose + NestJS stands (s2+)
+_playground/   docker-compose + TS stands: 01-bullmq · 02-rabbitmq · 03-kafka (✅ s2) · 04–05 (s4/s5)
 ```
 
 ## Adding content
@@ -89,8 +90,9 @@ QC** — 100% діалогів через Kafka-лог із replay за 30 дн�
 повнотекстовий пошук (PG + OpenSearch + S3), експорти, GDPR. **★ Signature-інтерактиви** — симулятор
 `dispatch-pacing` уже в гайді. **Двомовність** на шарі даних; технічні терміни лишаються
 англійською. Landing-огляд задач, sidebar, глобальний пошук, фільтр рівня, галерея mental models,
-глосарій на 50 термінів. **`_playground/`** *(сесії s2+)* — запускабельні docker-compose + NestJS
-стенди: BullMQ, RabbitMQ, Kafka, PG+Redis, PG+OpenSearch+S3.
+глосарій на 50 термінів. **`_playground/`** — запускабельні docker-compose + TS
+стенди: **01-bullmq, 02-rabbitmq, 03-kafka вже готові (s2)**; 04 PG+Redis і 05 PG+OpenSearch+S3
+вийдуть зі своїми розділами (s4/s5). У кожного стенда — чекліст «What to feel».
 
 ## Стек
 Vite + React 19 + TypeScript (strict). Без router-бібліотеки — крихітний hash router + `vite

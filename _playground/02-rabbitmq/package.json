@@ -1,0 +1,26 @@
+{
+  "name": "sdg-playground-02-rabbitmq",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Feel RabbitMQ 4.3: exchanges/bindings, ack+prefetch+redelivery, quorum delivery-limit -> DLX poison flow, 32 strict priorities. Feeds guide modules M5 and M13.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "up": "docker compose up -d --wait",
+    "down": "docker compose down -v",
+    "s01": "tsx src/01-topology.ts",
+    "s02": "tsx src/02-ack-prefetch.ts",
+    "s03": "tsx src/03-dlx-poison.ts",
+    "s04": "tsx src/04-priorities.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "//deps": "amqplib 2.x (2026) — promise API, bundled TypeScript types (no @types/amqplib needed), Node >= 18. Deliberately NO NestJS here: @nestjs/microservices hides ack/prefetch/topology behind patterns — the opposite of what this stand is for.",
+  "dependencies": {
+    "amqplib": "^2.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "tsx": "^4.23.1",
+    "typescript": "^6.0.0"
+  }
+}

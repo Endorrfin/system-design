@@ -405,4 +405,61 @@ export const glossary: GlossaryEntry[] = [
     },
     seeAlso: ['Idempotency'],
   },
+  // CHANGED (s2): playground vocabulary (M14 / stands 01–03).
+  {
+    term: 'Exchange',
+    def: {
+      en: 'RabbitMQ’s routing element: producers publish to an exchange, which forwards to queues by bindings. Types: direct (exact key), topic (wildcard patterns), fanout (everyone bound). The producer never names a queue.',
+      uk: 'Елемент маршрутизації RabbitMQ: продюсери публікують в exchange, який пересилає в черги за bindings. Типи: direct (точний ключ), topic (wildcard-шаблони), fanout (усім підключеним). Продюсер ніколи не називає чергу.',
+    },
+    seeAlso: ['Binding'],
+  },
+  {
+    term: 'Binding',
+    def: {
+      en: 'The exchange→queue routing rule (with a key or pattern: `order.*`, `#`). Topology is broker-side configuration you can inspect live in the management UI — routing changes without touching producer code.',
+      uk: 'Правило маршрутизації exchange→черга (з ключем або шаблоном: `order.*`, `#`). Топологія — конфігурація на боці broker’а, яку видно наживо в management UI; маршрутизація змінюється без коду продюсера.',
+    },
+    seeAlso: ['Exchange'],
+  },
+  {
+    term: 'Prefetch',
+    def: {
+      en: 'How many unacked messages a consumer may hold (AMQP basic.qos). Small = fair dispatch and backpressure; large = hoarding: one greedy consumer grabs a pile while others starve. The fairness/latency dial of broker consumption.',
+      uk: 'Скільки unacked повідомлень може тримати consumer (AMQP basic.qos). Мало = чесний розподіл і backpressure; багато = скупчення: один жадібний consumer набирає купу, поки інші голодують. Регулятор чесності/латентності споживання.',
+    },
+    seeAlso: ['Backpressure'],
+  },
+  {
+    term: 'Quorum queue',
+    def: {
+      en: 'RabbitMQ’s replicated (Raft-based) queue type — the modern default for durable work. Tracks x-delivery-count with a delivery limit (default 20 since 4.0, dead-letters past it) and, since 4.3, supports 32 strict priority levels.',
+      uk: 'Реплікований (на Raft) тип черги RabbitMQ — сучасний дефолт для durable-роботи. Веде x-delivery-count з лімітом доставок (з 4.0 дефолт 20, далі — dead-letter) і з 4.3 підтримує 32 строгі рівні priority.',
+    },
+    seeAlso: ['DLX', 'Priority'],
+  },
+  {
+    term: 'Stalled job',
+    def: {
+      en: 'BullMQ: a job whose worker stopped renewing the lock (crash or blocked event loop). The stalled checker returns it to waiting for re-processing — at-least-once in action; past maxStalledCount it is failed.',
+      uk: 'BullMQ: job, чий worker перестав оновлювати lock (падіння або заблокований event loop). Stalled-checker повертає його у waiting на повторну обробку — at-least-once у дії; після maxStalledCount — failed.',
+    },
+    seeAlso: ['At-least-once', 'Idempotency'],
+  },
+  {
+    term: 'Consumer lag',
+    def: {
+      en: 'High-water offset minus committed offset, per partition. Not an alarm but a health metric: for offline consumers (QC, archiver) steady-and-shrinking lag is normal operation — the log absorbing bursts.',
+      uk: 'High-water offset мінус закомічений offset, по partition. Не тривога, а метрика здоров’я: для офлайн-споживачів (QC, архіватор) стабільний і танучий lag — нормальна робота; лог поглинає сплески.',
+    },
+    seeAlso: ['Offset', 'Consumer group'],
+  },
+  {
+    term: 'KRaft',
+    def: {
+      en: 'Kafka’s built-in Raft-based metadata quorum, replacing ZooKeeper (removed in Kafka 4.0). One process can act as broker+controller — which is what lets the playground run a "cluster" in a single container.',
+      uk: 'Вбудований у Kafka метадата-кворум на Raft, що замінив ZooKeeper (прибраний у Kafka 4.0). Один процес може бути broker+controller — саме це дозволяє playground’у тримати «кластер» в одному контейнері.',
+    },
+    seeAlso: ['Partition (Kafka)'],
+  },
 ];

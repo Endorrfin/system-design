@@ -1,0 +1,14 @@
+# 02-rabbitmq — a BROKER SERVER (compare: 01 had no server at all, BullMQ lives in Node).
+# Management UI: http://localhost:15672  (guest/guest — allowed from localhost only; fine for a stand)
+services:
+  rabbitmq:
+    image: rabbitmq:4.3-management # RabbitMQ 4.3 (2026-04): quorum queues get 32 strict priorities
+    container_name: sdg-02-rabbit
+    ports:
+      - '5672:5672' # AMQP
+      - '15672:15672' # management UI
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 24

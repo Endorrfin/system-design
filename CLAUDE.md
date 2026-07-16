@@ -99,7 +99,7 @@ smoke → build → upload `dist` → deploy. `concurrency: cancel-in-progress: 
 
 ## 13. Session roadmap
 s1 ✅ scaffold + shell port + Section II golden (M3–M5 + dispatch-pacing + 2 figures + glossary 50) →
-s2 `_playground/` stands 01–03 (BullMQ/RabbitMQ/Kafka) + M14 draft → s3 Section III (M6–M8) +
+s2 ✅ `_playground/` stands 01–03 (BullMQ/RabbitMQ/Kafka) + M14 draft → s3 Section III (M6–M8) +
 consumer-groups sim → s4 Section IV (M9–M10) + slot-race sim + stand 04 → s5 Section V (M11–M12) +
 outbox-indexer sim + stand 05 → s6 Section VI (M13 + Transport Picker) + Section I (M1–M2) + polish.
 
@@ -116,3 +116,21 @@ outbox-indexer sim + stand 05 → s6 Section VI (M13 + Transport Picker) + Secti
   stalled/Pro groups, RabbitMQ 4.3 priorities + archived delay plugin, Kafka no delay/priority,
   Redis 8, ioredis default + node-redis adapter). Verification: `npm run verify` green in scratch
   copy (sandbox). Open items: owner `npm install` + first deploy; `_playground/` stands are s2.
+- **s2 (2026-07-16)** — Built `_playground/` stands 01–03, each self-contained (compose + package +
+  tsconfig + scenarios + README with a "What to feel" checklist): **01-bullmq** (redis:8-alpine;
+  NestJS standalone worker via `@nestjs/bullmq` 11 with explicit-token DI only — tsx/esbuild emits no
+  decorator metadata; Bull Board 8 on express 5; scenarios: rate-limit 30/s global-per-queue,
+  OTP priorities, delayed, pause/resume, kill -9 → stalled → SADD duplicate ledger), **02-rabbitmq**
+  (rabbitmq:4.3-management; plain amqplib 2.x — bundled types, handler-error listener; scenarios:
+  topology direct/topic/fanout, ack/prefetch/redelivered, quorum x-delivery-limit→DLX poison,
+  4.3 strict 32 priorities incl. default band 4), **03-kafka** (apache/kafka:4.3.0 single KRaft node +
+  kafbat UI; client `@confluentinc/kafka-javascript` 1.10 — kafkajs unmaintained + KIP-896; scenarios:
+  key→partition ordering, consumer groups fan-out/rebalance, lag + replay-via-new-group, retention).
+  Authored **M14 draft** (topics 1–4 full EN/UA, 5–6 previews for s4/s5) + 7 glossary terms
+  (Exchange, Binding, Prefetch, Quorum queue, Stalled job, Consumer lag, KRaft); README + curriculum
+  statuses flipped. Facts web-verified 2026-07-16 (RabbitMQ 4.3 blog, BullMQ docs, KIP-896,
+  confluent MIGRATION.md, Docker Hub tags incl. arm64). Verification: guide `npm run verify` green in
+  scratch; per-stand `tsc --noEmit` green (03 installed `--ignore-scripts` in sandbox: GitHub release
+  downloads 403-blocked there; prebuilt `linux-glibc-arm64`/darwin binaries exist for the owner).
+  Open items: owner runs the stands with real Docker (runtime not executable in sandbox); stands
+  04–05 in s4/s5.

@@ -1,0 +1,27 @@
+{
+  "name": "sdg-playground-03-kafka",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Feel Kafka 4.x: partitions & per-key ordering, independent consumer groups, lag as a dashboard, replay without stopping live, retention. Feeds guide modules M6-M8.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "up": "docker compose up -d --wait",
+    "down": "docker compose down -v",
+    "setup": "tsx src/00-setup.ts",
+    "s01": "tsx src/01-partitions-ordering.ts",
+    "s02": "tsx src/02-consumer-groups.ts",
+    "s03": "tsx src/03-lag-replay.ts",
+    "s04": "tsx src/04-retention.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "//client-choice": "kafkajs is unmaintained (last release 2023) and Kafka 4.0 removed old protocol versions (KIP-896), with reported group-coordination issues against 4.x brokers. @confluentinc/kafka-javascript (GA, librdkafka-based, prebuilt binaries incl. darwin-arm64) exposes a KafkaJS-compatible API: config sits in a kafkaJS{} block, fromBeginning/autoCommit move to consumer config, seek is callable anytime. See MIGRATION.md in their repo.",
+  "dependencies": {
+    "@confluentinc/kafka-javascript": "^1.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "tsx": "^4.23.1",
+    "typescript": "^6.0.0"
+  }
+}

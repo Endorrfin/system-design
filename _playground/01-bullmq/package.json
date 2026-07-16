@@ -1,0 +1,40 @@
+{
+  "name": "sdg-playground-01-bullmq",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Feel BullMQ: rate limiter as a channel budget, priorities (OTP vs marketing), delayed jobs, pause/resume, kill -9 -> stalled recovery. Feeds guide modules M4-M5.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "up": "docker compose up -d --wait",
+    "down": "docker compose down -v",
+    "worker": "tsx src/worker/main.ts",
+    "board": "tsx src/board.ts",
+    "s01": "tsx src/scenarios/01-rate-limit.ts",
+    "s02": "tsx src/scenarios/02-priorities.ts",
+    "s03": "tsx src/scenarios/03-delayed.ts",
+    "s04": "tsx src/scenarios/04-pause-resume.ts",
+    "s05": "tsx src/scenarios/05-kill-worker.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "//deps": "Versions pinned to majors verified 2026-07-16: bullmq 5.80.x, @nestjs/* 11.x, @bull-board 8.x (peer: express ^5.2), ioredis 5.11.x. The worker is a NestJS standalone app because @nestjs/bullmq is the production shape of the CSD stack; producers/scenarios are plain tsx scripts on purpose - the mechanics stay visible.",
+  "//tsx-and-nest": "tsx (esbuild) does NOT emit decorator metadata, so this stand never relies on type-based constructor injection: everything is injected via explicit tokens (@InjectQueue / @Inject('REDIS')). Keep it that way if you extend it.",
+  "dependencies": {
+    "@bull-board/api": "^8.1.2",
+    "@bull-board/express": "^8.1.2",
+    "@nestjs/bullmq": "^11.0.4",
+    "@nestjs/common": "^11.1.28",
+    "@nestjs/core": "^11.1.28",
+    "bullmq": "^5.80.5",
+    "express": "^5.2.1",
+    "ioredis": "^5.11.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.20.0",
+    "tsx": "^4.23.1",
+    "typescript": "^6.0.0"
+  }
+}
