@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 export type Route =
   | { name: 'map' }
   | { name: 'module'; moduleId: string; topicId?: string }
-  | { name: 'decide' }
+  | { name: 'decide'; query?: string } // CHANGED (s7): optional deep-link query (#/decide?msg=work&…)
   | { name: 'mentalModels' }
   | { name: 'glossary'; term?: string } // CHANGED (S21): optional deep-link to a term
   | { name: 'flashcards' } // CHANGED (S21)
@@ -20,14 +20,19 @@ export type Route =
   | { name: 'review' }; // CHANGED (S24)
 
 export function parseHash(raw: string): Route {
-  const hash = raw.replace(/^#/, '').replace(/^\/+/, '');
+  // CHANGED (s7): split a ?query segment off first — the Transport Compass encodes shareable answers
+  // as #/decide?msg=work&…; every other route simply ignores the query.
+  const cleaned = raw.replace(/^#/, '').replace(/^\/+/, '');
+  const qIdx = cleaned.indexOf('?');
+  const hash = qIdx === -1 ? cleaned : cleaned.slice(0, qIdx);
+  const query = qIdx === -1 ? undefined : cleaned.slice(qIdx + 1);
   const parts = hash.split('/').filter(Boolean);
   if (parts.length === 0) return { name: 'map' };
   switch (parts[0]) {
     case 'map':
       return { name: 'map' };
     case 'decide':
-      return { name: 'decide' };
+      return { name: 'decide', query };
     case 'mental-models':
       return { name: 'mentalModels' };
     case 'glossary':

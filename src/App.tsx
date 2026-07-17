@@ -80,7 +80,7 @@ export function App() {
             )}
             {route.name === 'mentalModels' && <MentalModelsPage />}
             {route.name === 'glossary' && <GlossaryPage term={route.term} />}
-            {route.name === 'decide' && <DecidePage />}
+            {route.name === 'decide' && <DecidePage query={route.query} />} {/* CHANGED (s7): deep-link query → Compass */}
             {(route.name === 'flashcards' ||
               route.name === 'quiz' ||
               route.name === 'interview' ||

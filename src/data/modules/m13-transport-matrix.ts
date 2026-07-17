@@ -1,12 +1,18 @@
 import type { Module } from '../types';
+import { transportMatrixTable } from '../transportProfiles'; // CHANGED (s7): the matrix is generated from the profile SSOT
 
 /*
  * M13 · Queue vs broker vs log — the decision matrix (Section VI, part 1 of 2). The synthesis module:
  * it distils the transport choice made four times across Tasks 1–4 into one question ("what IS the
- * message?") and one table, and it hosts the ★ transport-picker sim (#/decide). Facts reused from the
- * already web-verified matrix of s1–s5 (BullMQ v5 delay/priority/limiter; RabbitMQ 4.3 native
- * priorities + the delayed-message plugin; Kafka has no per-message delay/priority; PG SKIP LOCKED +
- * LISTEN/NOTIFY as a queue; a derived store stays a rebuildable projection). See `sources`.
+ * message?") and one table, and it hosts the ★ transport-picker sim.
+ * // CHANGED (s7): the matrix is now GENERATED from src/data/transportProfiles.ts (the SSOT shared
+ * with the Transport Compass at #/decide) and widened to the curated eight shapes (+ Redis Streams,
+ * NATS/JetStream, managed cloud queue/stream, Temporal). The embedded picker runs the shared compass
+ * brain restricted to the core four. Facts: s1–s5 verified matrix + s7 re-verification 2026-07-17
+ * (Redis 8.8 / XADD IDMP 8.6; NATS 2.14, delayed scheduling since 2.12, still no per-message priority;
+ * SQS delay ≤15 min standard-only, retention ≤14d; Pub/Sub seek ≤31d; Temporal 1.31 + priority keys GA;
+ * Kafka 4.2 share groups GA — KIP-349/1277 still proposals; RabbitMQ 4.3 — Streams are a separate
+ * log-shaped queue type). See `sources`.
  */
 export const m13: Module = {
   id: 'm13-transport-matrix',
@@ -85,107 +91,23 @@ export const m13: Module = {
     },
     {
       id: 'the-matrix',
-      title: { en: 'The matrix — four candidates, one table', uk: 'Матриця — чотири кандидати, одна таблиця' },
+      title: { en: 'The matrix — eight shapes, one table', uk: 'Матриця — вісім форм, одна таблиця' }, // CHANGED (s7): widened from the core four to the curated eight
       blocks: [
         {
           kind: 'prose',
           md: {
-            en: 'Here is the whole guide’s tooling track in one table. The four candidates are the ones a NestJS + PostgreSQL + Redis shop actually reaches for: **plain PG+Redis** (no broker — a job table with `SKIP LOCKED`, a `due_at` poller, Redis for hot state), **BullMQ** (a work queue that is a *library on the Redis you already run*), **RabbitMQ** (a real *message broker* with rich routing), and **Kafka** (an *event log*). Read it by **column** to learn a tool; decide by **row** — find the one capability your task truly requires and see who has it natively versus who fakes it by hand.',
-            uk: 'Ось увесь tooling-трек гайду в одній таблиці. Чотири кандидати — ті, за якими справді тягнеться команда на NestJS + PostgreSQL + Redis: **чистий PG+Redis** (без брокера — таблиця job із `SKIP LOCKED`, poller за `due_at`, Redis для гарячого стану), **BullMQ** (work queue, що є *бібліотекою на Redis, який уже працює*), **RabbitMQ** (справжній *message broker* з багатим routing) і **Kafka** (*лог подій*). Читайте по **колонках**, щоб вивчити інструмент; вирішуйте по **рядках** — знайдіть ту єдину здатність, яку задача справді вимагає, і подивіться, у кого вона нативна, а хто підробляє її вручну.',
+            en: 'Here is the whole tooling track in one table — the four transports this NestJS + PostgreSQL + Redis platform actually runs, then the wider field a senior engineer still weighs. The core four: **plain PG+Redis** (no broker — a job table with `SKIP LOCKED`, a `due_at` poller, Redis for hot state), **BullMQ** (a work queue that is a *library on the Redis you already run*), **RabbitMQ** (a *message broker* with rich routing), **Kafka** (an *event log*). The wider field, each a **distinct shape**, not a vendor near-duplicate: **Redis Streams** (a log-lite inside the Redis you already run), **NATS / JetStream** (a lightweight polyglot broker+stream), a **managed cloud queue/stream** (SQS/SNS or Pub/Sub — the “someone else runs it” axis), and **Temporal** (a durable workflow — for when the *message* is really a long-running *process*). Read it by **column** to learn a tool; decide by **row** — find the one capability your task truly requires and see who has it natively versus who fakes it by hand.',
+            uk: 'Ось увесь tooling-трек в одній таблиці — чотири транспорти, які ця платформа на NestJS + PostgreSQL + Redis справді тримає, а далі ширше поле, яке senior-інженер усе одно зважує. Ядро: **чистий PG+Redis** (без брокера — таблиця job із `SKIP LOCKED`, poller за `due_at`, Redis для гарячого стану), **BullMQ** (work queue, що є *бібліотекою на Redis, який уже працює*), **RabbitMQ** (*message broker* з багатим routing), **Kafka** (*лог подій*). Ширше поле — кожен кандидат **окрема форма**, а не vendor-дублікат: **Redis Streams** (log-lite усередині наявного Redis), **NATS / JetStream** (легкий polyglot broker+stream), **managed-черга/потік у хмарі** (SQS/SNS чи Pub/Sub — вісь «тримає хтось інший») і **Temporal** (durable workflow — для випадку, коли *повідомлення* насправді є довготривалим *процесом*). Читайте по **колонках**, щоб вивчити інструмент; вирішуйте по **рядках** — знайдіть ту єдину здатність, яку задача справді вимагає, і подивіться, у кого вона нативна, а хто підробляє її вручну.',
           },
         },
         {
           kind: 'table',
           caption: {
-            en: 'The transport matrix. “DIY” = you build it in application code; “native” = the tool does it for you. Facts web-verified 2026-07 (BullMQ v5, RabbitMQ 4.3, Kafka 4.x, PostgreSQL 18).',
-            uk: 'Матриця транспортів. «DIY» = будуєш у коді застосунку; «native» = інструмент робить це за тебе. Факти звірені 2026-07 (BullMQ v5, RabbitMQ 4.3, Kafka 4.x, PostgreSQL 18).',
+            en: 'The transport matrix — eight shapes, one table, GENERATED from the same profiles (src/data/transportProfiles.ts) that power the Transport Compass on #/decide, so the module and the picker can never disagree. “DIY” = you build it in application code; “native” = the tool does it for you. Facts web-verified 2026-07 (Redis 8.8 Streams, NATS 2.14 / JetStream, RabbitMQ 4.3, Kafka 4.2, BullMQ v5, SQS / Pub/Sub, Temporal 1.31, PostgreSQL 18).',
+            uk: 'Матриця транспортів — вісім форм, одна таблиця, ЗГЕНЕРОВАНА з тих самих профілів (src/data/transportProfiles.ts), що живлять Transport Compass на #/decide, — тож модуль і picker не можуть розійтися. «DIY» = будуєш у коді застосунку; «native» = інструмент робить це за тебе. Факти звірені 2026-07 (Redis 8.8 Streams, NATS 2.14 / JetStream, RabbitMQ 4.3, Kafka 4.2, BullMQ v5, SQS / Pub/Sub, Temporal 1.31, PostgreSQL 18).',
           },
-          head: [
-            { en: 'Axis', uk: 'Вісь' },
-            { en: 'PG + Redis', uk: 'PG + Redis' },
-            { en: 'BullMQ', uk: 'BullMQ' },
-            { en: 'RabbitMQ', uk: 'RabbitMQ' },
-            { en: 'Kafka', uk: 'Kafka' },
-          ],
-          rows: [
-            [
-              { en: 'What it is', uk: 'Що це' },
-              { en: 'A database (+ cache)', uk: 'База даних (+ кеш)' },
-              { en: 'A work queue on Redis', uk: 'Work queue на Redis' },
-              { en: 'A message broker', uk: 'Message broker' },
-              { en: 'An event log', uk: 'Лог подій' },
-            ],
-            [
-              { en: 'Per-message delay', uk: 'Per-message delay' },
-              { en: 'DIY — `due_at` + poller', uk: 'DIY — `due_at` + poller' },
-              { en: 'Native — delayed jobs', uk: 'Native — delayed jobs' },
-              { en: 'Plugin — delayed-message exchange', uk: 'Plugin — delayed-message exchange' },
-              { en: 'None — offset order only', uk: 'Немає — лише порядок offset' },
-            ],
-            [
-              { en: 'Per-message priority', uk: 'Per-message priority' },
-              { en: 'DIY — `ORDER BY`', uk: 'DIY — `ORDER BY`' },
-              { en: 'Native — prioritized jobs', uk: 'Native — prioritized jobs' },
-              { en: 'Native — priority queues (few bands)', uk: 'Native — priority queues (кілька смуг)' },
-              { en: 'None', uk: 'Немає' },
-            ],
-            [
-              { en: 'Rate limit / pacing', uk: 'Rate limit / pacing' },
-              { en: 'DIY — token bucket in Redis', uk: 'DIY — token bucket у Redis' },
-              { en: 'Built-in limiter', uk: 'Вбудований limiter' },
-              { en: 'App-side (prefetch)', uk: 'На боці застосунку (prefetch)' },
-              { en: 'Consumer paces itself', uk: 'Consumer сам задає темп' },
-            ],
-            [
-              { en: 'Retry / DLQ', uk: 'Retry / DLQ' },
-              { en: 'DIY — `attempts` column', uk: 'DIY — колонка `attempts`' },
-              { en: 'Built-in — attempts + failed set', uk: 'Вбудовано — attempts + failed set' },
-              { en: 'DLX → dead-letter queue', uk: 'DLX → dead-letter queue' },
-              { en: 'None classic · redelivery via share groups (KIP-932)', uk: 'Немає класично · redelivery через share groups (KIP-932)' },
-            ],
-            [
-              { en: 'Fan-out to N independent readers', uk: 'Fan-out до N незалежних читачів' },
-              { en: 'DIY — copy rows', uk: 'DIY — копіювати рядки' },
-              { en: 'Awkward — N queues', uk: 'Незручно — N черг' },
-              { en: 'Fanout / topic exchange', uk: 'Fanout / topic exchange' },
-              { en: 'Native — N consumer groups', uk: 'Native — N consumer groups' },
-            ],
-            [
-              { en: 'Replay / re-read history', uk: 'Replay / перечитати історію' },
-              { en: 'Re-query the table', uk: 'Перечитати таблицю' },
-              { en: 'No — acked = gone', uk: 'Ні — acked = зникло' },
-              { en: 'No — acked = gone', uk: 'Ні — acked = зникло' },
-              { en: 'Yes — seek the offset back', uk: 'Так — перемотати offset' },
-            ],
-            [
-              { en: 'Ordering', uk: 'Порядок' },
-              { en: '`ORDER BY` / per-key lock', uk: '`ORDER BY` / per-key lock' },
-              { en: 'Per-queue (lost under competition)', uk: 'На чергу (губиться під конкуренцією)' },
-              { en: 'Per-queue (same caveat)', uk: 'На чергу (те саме застереження)' },
-              { en: 'Total within a partition', uk: 'Повний у межах партиції' },
-            ],
-            [
-              { en: 'Retention', uk: 'Retention' },
-              { en: 'As long as the row lives', uk: 'Поки живе рядок' },
-              { en: 'Until processed (+ keep N)', uk: 'Доки не оброблено (+ тримати N)' },
-              { en: 'Until acked (+ TTL / DLX)', uk: 'Доки не acked (+ TTL / DLX)' },
-              { en: 'By age / size, regardless of reads', uk: 'За віком / розміром, незалежно від читань' },
-            ],
-            [
-              { en: 'Throughput ceiling', uk: 'Стеля throughput' },
-              { en: 'DB-bound (tens–hundreds/s)', uk: 'Обмежена БД (десятки–сотні/с)' },
-              { en: 'Thousands/s', uk: 'Тисячі/с' },
-              { en: 'Tens of thousands/s', uk: 'Десятки тисяч/с' },
-              { en: '100k+/s', uk: '100k+/с' },
-            ],
-            [
-              { en: 'Ops cost (what you run)', uk: 'Ops-ціна (що тримаєш)' },
-              { en: 'Nothing new', uk: 'Нічого нового' },
-              { en: 'A library on Redis', uk: 'Бібліотека на Redis' },
-              { en: 'A broker to operate', uk: 'Брокер в експлуатацію' },
-              { en: 'A cluster to operate', uk: 'Кластер в експлуатацію' },
-            ],
-          ],
+          // CHANGED (s7): the grid is generated — edit data/transportProfiles.ts (axes + cells), never these rows.
+          ...transportMatrixTable(),
         },
         {
           kind: 'callout',
@@ -209,8 +131,8 @@ export const m13: Module = {
           kind: 'sim',
           sim: 'transport-picker',
           caption: {
-            en: 'The matrix, made interactive. Load a task, step through the axes, and watch the ranking resolve — including the hard constraints that rule candidates out. Also lives at #/decide.',
-            uk: 'Матриця в інтерактиві. Завантажте задачу, пройдіть осі й дивіться, як складається рейтинг — включно з жорсткими обмеженнями, що вибивають кандидатів. Також живе на #/decide.',
+            en: 'The four tasks, made interactive: the task-coupled Transport Picker — the same compass brain, restricted to the four transports this platform runs. Load a task, step through the questions, and watch the hard constraints rule candidates out. The general 8-candidate Transport Compass — verdict card, “what would flip it”, shareable deep links — lives at #/decide.', // CHANGED (s7)
+            uk: 'Чотири задачі в інтерактиві: task-звʼязаний Transport Picker — той самий compass-«мозок», обмежений чотирма транспортами цієї платформи. Завантажте задачу, пройдіть питання й дивіться, як жорсткі обмеження вибивають кандидатів. Загальний Transport Compass на 8 кандидатів — verdict card, «що змінило б рішення», deep links для шерингу — живе на #/decide.', // CHANGED (s7)
           },
         },
       ],
@@ -410,5 +332,16 @@ RETURNING j.id;
     { title: 'Apache Kafka 4.2.0 release announcement (2026)', url: 'https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/' },
     { title: 'PostgreSQL — SELECT … FOR UPDATE SKIP LOCKED', url: 'https://www.postgresql.org/docs/current/sql-select.html' },
     { title: 'PostgreSQL — LISTEN / NOTIFY', url: 'https://www.postgresql.org/docs/current/sql-notify.html' },
+    // CHANGED (s7): the wider field of the generated matrix — web-verified 2026-07-17.
+    { title: 'Redis Streams — consumer groups, XAUTOCLAIM, trimming', url: 'https://redis.io/docs/latest/develop/data-types/streams/' },
+    { title: 'Redis Streams — idempotent producer (XADD IDMP, Redis 8.6+)', url: 'https://redis.io/docs/latest/develop/data-types/streams/idempotency/' },
+    { title: 'NATS JetStream — streams, retention, replay', url: 'https://docs.nats.io/nats-concepts/jetstream' },
+    { title: 'NATS Server 2.12 — delayed message scheduling', url: 'https://nats.io/blog/nats-server-2.12-release/' },
+    { title: 'Amazon SQS — message timers (DelaySeconds ≤ 15 min; not per-message on FIFO)', url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-message-timers.html' },
+    { title: 'Amazon SQS FIFO — exactly-once processing (5-minute dedup window)', url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html' },
+    { title: 'Google Cloud Pub/Sub — replay via seek (retention ≤ 31 days)', url: 'https://docs.cloud.google.com/pubsub/docs/replay-overview' },
+    { title: 'Temporal — durable execution & event-history replay', url: 'https://docs.temporal.io/evaluate/understanding-temporal' },
+    { title: 'Temporal — task-queue priority & fairness (GA 2026-05)', url: 'https://temporal.io/changelog/priority-fairness-generally-available' },
+    { title: 'RabbitMQ Streams — the log-shaped queue type (non-destructive consume)', url: 'https://www.rabbitmq.com/docs/streams' },
   ],
 };

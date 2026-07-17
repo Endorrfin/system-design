@@ -712,4 +712,45 @@ export const glossary: GlossaryEntry[] = [
     },
     seeAlso: ['Throughput', 'Latency', 'SLA'],
   },
+  // CHANGED (s7): the Transport Compass wider field — the four new candidate shapes + the workflow vocabulary.
+  {
+    term: 'Redis Streams',
+    def: {
+      en: 'A log-lite data type inside Redis: entries get monotonic IDs, consumer groups compete within and fan out across, and history stays re-readable until you trim it (XTRIM/MAXLEN — no time-based retention). No per-message delay or priority; the stream lives in one node’s RAM behind RDB/AOF. The honest middle ground when you want replay on the Redis you already run.',
+      uk: 'Log-lite тип даних усередині Redis: записи отримують монотонні ID, consumer groups конкурують всередині й розгалужуються між собою, а історія лишається придатною до перечитування, доки її не обріжеш (XTRIM/MAXLEN — retention за часом немає). Без per-message delay чи priority; stream живе в RAM одного вузла за RDB/AOF. Чесна середина, коли потрібен replay на Redis, який уже працює.',
+    },
+    seeAlso: ['Event log', 'Work queue', 'Consumer lag'],
+  },
+  {
+    term: 'NATS / JetStream',
+    def: {
+      en: 'A lightweight, polyglot messaging server (one small binary, 45+ clients): core NATS is at-most-once pub/sub; JetStream adds replicated, replayable streams with retention policies, queue groups for competing consumers, publish dedup by message id, and native delayed scheduling (since 2.12). Still no per-message priority. The low-ops broker+stream shape between Redis Streams and Kafka.',
+      uk: 'Легкий polyglot-сервер повідомлень (один малий бінарник, 45+ клієнтів): core NATS — це at-most-once pub/sub; JetStream додає репліковані, replay-придатні streams із політиками retention, queue groups для competing consumers, dedup публікацій за id повідомлення та нативний delayed scheduling (з 2.12). Per-message priority досі немає. Низько-ops форма broker+stream між Redis Streams і Kafka.',
+    },
+    seeAlso: ['Message broker', 'Event log', 'Pub/sub'],
+  },
+  {
+    term: 'Managed queue (SQS / Pub/Sub)',
+    def: {
+      en: 'A cloud provider’s queue/stream you rent instead of run: SQS (delay ≤ 15 min on standard, FIFO ordering per MessageGroupId with a 5-minute dedup window, retention ≤ 14 days, no replay after delete, SNS for fan-out) or Cloud Pub/Sub (ordering keys, seek/replay ≤ 31 days, regional exactly-once option). You buy ops freedom and elasticity, not capabilities — and the price is vendor coupling.',
+      uk: 'Черга/потік хмарного провайдера, які ти орендуєш, а не тримаєш: SQS (delay ≤ 15 хв на standard, FIFO-порядок per MessageGroupId з 5-хвилинним вікном dedup, retention ≤ 14 днів, без replay після видалення, SNS для fan-out) або Cloud Pub/Sub (ordering keys, seek/replay ≤ 31 дня, регіональний exactly-once). Купуєш свободу від ops та еластичність, а не можливості — ціна ж — привʼязка до вендора.',
+    },
+    seeAlso: ['Work queue', 'Fan-out', 'Delivery semantics'],
+  },
+  {
+    term: 'Durable execution (Temporal)',
+    def: {
+      en: 'A workflow engine’s core trick: every step of a long-running process is persisted to an event history, so after any crash the code replays deterministically to exactly where it stopped. Timers can sleep for months, retries and compensation are engine features, and the “message” is really a process. Costs: every action is a database write, and self-hosting means several services plus a DB.',
+      uk: 'Головний трюк workflow-engine: кожен крок довготривалого процесу зберігається в event history, тож після будь-якого падіння код детерміновано відтворюється рівно до місця зупинки. Таймери можуть спати місяцями, retries і компенсації — фічі engine, а «повідомлення» насправді є процесом. Ціна: кожна дія — запис у базу, а self-hosting — це кілька сервісів плюс БД.',
+    },
+    seeAlso: ['Idempotency', 'Delivery semantics'],
+  },
+  {
+    term: 'Saga / compensation',
+    def: {
+      en: 'The pattern for multi-step operations without a distributed transaction: each step has a compensating action, and on failure the saga runs the compensations backwards (cancel the hold, refund the charge). Needs durable state to survive crashes mid-flight — hand-rolled on a status column, or delegated to a durable-workflow engine. The guide’s GDPR-delete (M12) is a saga in the wild.',
+      uk: 'Патерн для багатокрокових операцій без розподіленої транзакції: кожен крок має компенсуючу дію, і при збої saga виконує компенсації у зворотному порядку (зняти hold, повернути оплату). Потребує durable-стану, щоб пережити падіння посеред польоту — вручну на колонці статусу або делеговано durable-workflow engine. GDPR-delete у цьому гайді (M12) — saga в дикій природі.',
+    },
+    seeAlso: ['Durable execution (Temporal)', 'Idempotency'],
+  },
 ];

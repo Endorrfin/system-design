@@ -19,7 +19,9 @@ senior engineers. Quality bar: the `../database guide` golden standard (PROJECT-
 - **No router library** — a small custom **hash router** (`#/m/<module>/<topic>`, `#/map`, `#/decide`,
   `#/mental-models`, `#/glossary`). Hash routing + `vite base:'./'` works under any Pages sub‑path.
 - **SSOT:** `src/data/concepts.ts` (thin aggregator + `stub()` for unauthored modules) +
-  `src/data/modules/*`. Pages render from data; never hand‑write page HTML.
+  `src/data/modules/*`. Pages render from data; never hand‑write page HTML. **Transports (s7):**
+  `src/data/transportProfiles.ts` — 8 shapes × 8 axes + whenNot/cells/links; it feeds the compass,
+  the M13 picker AND **generates** the M13 matrix table. Edit profiles, never the matrix rows.
 - **Bilingual at the data layer:** every human‑readable string is `Localized { en; uk }`.
 - **Figures and sims by key** via `lib/registry.tsx` (React.lazy). One component file per key.
 - **Meta layer:** `src/data/meta.ts` **derives** ModuleMeta at runtime from concepts (14 modules —
@@ -49,10 +51,12 @@ Six sections at a glance — **I** Platform & method (M1–M2) · **II** Task 1 
 Full map with topics: `CURRICULUM.md` (authoritative).
 
 ## 6. Signature interactives + diagram‑first baseline
-~5 signature sims: `dispatch-pacing` ✅ (M4) · `consumer-groups` ✅ (M7) · `slot-race` ✅ (M9) ·
-`outbox-indexer` ✅ (M12) · `transport-picker` ✅ (`#/decide`, M13). Each sim: **pure engine in
-`src/lib/*` + `scripts/test-<name>.ts` golden test**, deterministic (no randomness), play/pause/step,
-`prefers-reduced-motion` step‑only fallback, ARIA + live region. Diagrams: crisp SVG components in
+6 signature interactives: `dispatch-pacing` ✅ (M4) · `consumer-groups` ✅ (M7) · `slot-race` ✅ (M9) ·
+`outbox-indexer` ✅ (M12) · `transport-picker` ✅ (M13, the four tasks on the shared brain) ·
+`transport-compass` ✅ (`#/decide`, s7 — the general 8‑candidate tool: verdict + runner‑up + when‑NOT +
+flip + share‑URL; CHANGED s7: both run `lib/transportCompass.ts` over `data/transportProfiles.ts`).
+Each sim: **pure engine in `src/lib/*` + `scripts/test-<name>.ts` golden test**, deterministic
+(no randomness), play/pause/step, `prefers-reduced-motion` step‑only fallback, ARIA + live region. Diagrams: crisp SVG components in
 `components/figures/*` with CSS‑var colors.
 
 ## 7. Theme / brand
@@ -106,7 +110,9 @@ s2 ✅ `_playground/` stands 01–03 (BullMQ/RabbitMQ/Kafka) + M14 draft → s3 
 consumer-groups sim → s4 ✅ Section IV (M9–M10) + slot-race sim + stand 04 → s5 ✅ Section V
 (M11–M12) + outbox-indexer sim + stand 05 → s6 ✅ Section VI M13 (queue vs broker vs log) + the
 Transport Picker on `#/decide` + Section I (M1–M2) + 3 figures + 6 glossary terms + polish (all 14
-modules authored) → **s7 (next)** study tools (flashcards/quiz/interview/review) and/or the meta split, as desired.
+modules authored) → s7 ✅ **Transport Compass** (`#/decide`): `transportProfiles.ts` SSOT + shared compass engine +
+picker refactor + generated M13 matrix (8×8) + share‑URL deep links + 5 glossary terms →
+**s8 (next)** study tools (flashcards/quiz/interview/review) and/or the meta split, as desired.
 
 ## 14. Status / progress log
 - **s1 (2026-07-16)** — Scaffolded via guide-factory; ported the Tier‑1 shell from
@@ -217,3 +223,43 @@ modules authored) → **s7 (next)** study tools (flashcards/quiz/interview/revie
   CSS-var-only theming, no TODO/console.log, consistent counts (6·14·5·88), mobile reflow (390 px). `npm
   run verify` green. Deferred (own sessions): the meta code-split (eager `index` ~597 kB / gzip ~198 kb),
   study tools, and **Transport Compass** — the general decoupled picker (spec: `TRANSPORT-PICKER-V2-SPEC.md`).
+- **s7 (2026-07-17)** — Built the **Transport Compass** (spec: `TRANSPORT-COMPASS-SPEC.md`; all §11
+  decisions at their recommended values) — a general, task-decoupled decision tool at `#/decide`, and
+  refactored the s6 Transport Picker onto the same brain. New SSOT `src/data/transportProfiles.ts`:
+  8 curated shapes (PG+Redis · BullMQ · RabbitMQ · Kafka · Redis Streams · NATS/JetStream ·
+  SQS/Pub/Sub · Temporal; ActiveMQ/Pulsar/ZeroMQ excluded as near-duplicates) × 8 capability axes +
+  bilingual `identity`/`whenNot`/`cells`/guide-links; the M13 matrix (`the-matrix`) is now **generated**
+  from it via `transportMatrixTable()` (8×8, drift impossible; intro prose rewritten for eight shapes).
+  New shared engine `lib/transportCompass.ts`: 8 generic questions (7 from the spec + throughput,
+  preserving v1 semantics), two-channel scoring (axis-target fit + named adjustments with bilingual
+  reasons) + an explicit disqualifier layer (shape rules + structural axis floors — `row` kills every
+  non-database at question 1; `full history` kills both queues via `replayability < 0.3` without
+  wrongly killing NATS/Pub/Sub), prefix-evaluation step machine (byte-identical replay), verdict
+  (top + runner-up with "lost because" + when-NOT + **"what would flip this"** + close-call/confidence +
+  cross-cutting modifiers incl. the outbox note), 10 archetype presets covering all 8 candidates
+  (each wins ≥ 1 — enforced by test), and a human-readable, garbage-tolerant deep-link codec
+  (`#/decide?msg=work&…`, `history.replaceState`, restores revealed). `lib/transportPicker.ts` is now
+  a thin core-4 config over the engine (task presets kept; four tasks resolve to the same winners —
+  golden-tested). UI: new `TransportCompassSim` (verdict card, share button, collapsible full ranking,
+  a11y/reduced-motion/mobile-1-col), `TransportPickerSim` refactored (no verdict card — M13 stays the
+  teaching lens), `DecidePage` → Compass home, hash router learned `#/decide?query`, registry key
+  `transport-compass`, nav label → "Transport Compass". Tests: new `test-transport-compass.ts`
+  (determinism, archetype winners, veto correctness, 8/8 coverage, data integrity, flip verified by
+  exhaustion, clamp/sink properties, deep-link round-trip, prefix identity, modifiers) + rewritten
+  `test-transport-picker.ts` (all s6 lessons re-asserted). +5 glossary terms (Redis Streams,
+  NATS / JetStream, Managed queue (SQS / Pub/Sub), Durable execution (Temporal), Saga / compensation)
+  → **93 total**. Facts web-verified 2026-07-17 (Redis 8.8 / XADD IDMP 8.6 / XNACK 8.8; NATS 2.14 —
+  delayed scheduling since 2.12, priority groups ≠ per-message priority; SQS delay ≤ 15 min
+  standard-only, retention ≤ 14 d, FIFO 5-min dedup, fair queues 2025; Pub/Sub seek ≤ 31 d,
+  exactly-once regional; Temporal 1.31 + priority keys GA 2026-05, self-host = 4 services + DB;
+  Kafka 4.2 — KIP-932 share groups GA, KIP-349/KIP-1277 still proposals; RabbitMQ 4.3 Streams;
+  BullMQ Python port) — 10 new sources appended to M13. Visual QA (Playwright screenshots): #/decide
+  desktop + 390 px + dark, deep-link opens revealed, M13 matrix scrolls inside `.dtable-wrap` on
+  mobile; fixed theme-unsafe card tokens (Kafka `--e-kafka` → `--c-dist`, Redis Streams →
+  `--c-storage`, NATS → `--c-query`), runner-up now shows the raw gap (two clamped "100"s read as a
+  contradiction), and the deciding-axis wording. Verification: `npm run verify` green in a scratch
+  copy (typecheck, lint, check:data, 6 engine golden tests, smoke = 6 sims + 9 figures + DecidePage
+  EN+UK, build). Deviations from the spec, flagged: presets = 10 archetypes (spec §8 listed 7; §10's
+  "every candidate wins an archetype" is unsatisfiable with 7 over 8 candidates), and the deciding-axis
+  "lost because" template argues from SSOT cells rather than free prose. Open items: study tools +
+  meta code-split remain the deferred track (s8); owner commits/pushes (branch `s7-transport-compass`).

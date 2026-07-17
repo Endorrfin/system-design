@@ -43,7 +43,7 @@ export const ui = {
   },
   mentalModels: { en: 'Mental Models', uk: 'Ментальні моделі' },
   glossary: { en: 'Glossary', uk: 'Глосарій' },
-  decide: { en: 'Transport Picker', uk: 'Підбір транспорту' },
+  decide: { en: 'Transport Compass', uk: 'Transport Compass' }, // CHANGED (s7): the general decision tool at #/decide; the task-coupled Picker lives in M13
 
   onThisPage: { en: 'On this page', uk: 'На цій сторінці' },
   keyPoints: { en: 'Key points', uk: 'Ключові тези' },
