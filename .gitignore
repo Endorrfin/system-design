@@ -7,6 +7,7 @@ preview-*.html
 scripts/_*
 .DS_Store
 *.log
+info.txt
 
 # Out-of-standard reference material — never committed inside a guide
 _examples/
