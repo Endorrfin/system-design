@@ -1,24 +1,23 @@
 /*
- * test-transport-picker.ts — golden test for the pure transport-picker engine (standard §4.5).
- * Auto-discovered by scripts/run-tests.ts. Assert / exit-nonzero style, no framework.
- *
- * The one thing this proves: the RANKING follows the meaning of the message, deterministically — the
- * four canonical task-scenarios each resolve to the transport that task actually chose, hard
- * constraints DISQUALIFY (a row rules out every broker; a replay clause rules out both queues), and
- * ruled-out candidates always sink below the ones still in the running.
+ * test-transport-picker.ts — golden test for the ★ M13 Transport Picker (standard §4.5).
+ * // CHANGED (s7): rewritten against the shared compass engine (lib/transportCompass.ts) bound to the
+ * core-4 candidate set (lib/transportPicker.ts). The s6 lessons this file keeps asserting, unchanged:
+ * the four tasks resolve to the transports they actually chose, "a row" rules out every broker at the
+ * very first question, "the full history" rules out both queues, ruled-out candidates sink below
+ * in-the-running ones, replay is byte-identical, and every scenario has a strict winner.
  */
 import {
-  AXES,
+  CORE_TRANSPORTS,
+  QUESTION_ORDER,
   SCENARIOS,
-  TRANSPORTS,
   createState,
+  evaluate,
   isComplete,
-  ranked,
   runToEnd,
   step,
-  topPick,
+  topKey,
 } from '../src/lib/transportPicker';
-import type { PickState, Requirements, Transport } from '../src/lib/transportPicker';
+import type { Answers, CompassState, TransportKey } from '../src/lib/transportPicker';
 
 let failures = 0;
 function ok(cond: boolean, msg: string): void {
@@ -28,107 +27,102 @@ function ok(cond: boolean, msg: string): void {
   }
 }
 
-const outIds = (s: PickState): Set<Transport> =>
-  new Set(s.candidates.filter((c) => c.outAt !== null).map((c) => c.id));
+const outIds = (s: CompassState): Set<TransportKey> =>
+  new Set(s.ranked.filter((c) => c.outAt !== null).map((c) => c.key));
 
-// ── 1 · Determinism: same requirements replay byte-identically ────────────────────────────────────
+// ── 1 · Determinism: same answers replay byte-identically ─────────────────────────────────────────
 for (const sc of SCENARIOS) {
-  const a = runToEnd(createState(sc.reqs));
-  const b = runToEnd(createState(sc.reqs));
+  const a = runToEnd(createState(sc.answers));
+  const b = runToEnd(createState(sc.answers));
   ok(JSON.stringify(a) === JSON.stringify(b), `${sc.id}: two runs are byte-identical`);
 }
 
-// ── 2 · Every axis is applied exactly once, in order; step() terminates ───────────────────────────
+// ── 2 · Every question is applied exactly once, in order; step() terminates ───────────────────────
 {
-  let s = createState(SCENARIOS[0].reqs);
+  let s = createState(SCENARIOS[0].answers);
   const seen: string[] = [];
   let guard = 0;
   while (!isComplete(s) && guard < 100) {
     s = step(s);
-    if (s.lastAxis) seen.push(s.lastAxis);
+    if (s.lastQuestion) seen.push(s.lastQuestion);
     guard += 1;
   }
   ok(isComplete(s), 'step: reaches completion');
-  ok(s.step === AXES.length, `step: applied all ${AXES.length} axes`);
-  ok(JSON.stringify(seen) === JSON.stringify(AXES), 'step: axes applied in the declared order, once each');
+  ok(s.step === QUESTION_ORDER.length, `step: applied all ${QUESTION_ORDER.length} questions`);
+  ok(JSON.stringify(seen) === JSON.stringify(QUESTION_ORDER), 'step: questions applied in the declared order, once each');
   ok(JSON.stringify(step(s)) === JSON.stringify(s), 'step: a completed state is a fixed point');
 }
 
 // ── 3 · The four tasks land on the transport they actually chose ──────────────────────────────────
 for (const sc of SCENARIOS) {
-  const s = runToEnd(createState(sc.reqs));
-  ok(topPick(s) === sc.expectedTop, `${sc.id}: top pick is ${sc.expectedTop} (got ${topPick(s)})`);
+  const got = topKey(sc.answers, CORE_TRANSPORTS);
+  ok(got === sc.expectedTop, `${sc.id}: top pick is ${sc.expectedTop} (got ${got})`);
 }
 
 // ── 4 · Hard constraint — "the message is a row" rules out EVERY broker, PG+Redis wins ────────────
 {
-  const rowReqs: Requirements = { ...SCENARIOS[2].reqs, messageIs: 'row' };
-  const s = runToEnd(createState(rowReqs));
+  const rowAnswers = SCENARIOS[2].answers; // task3-booking
+  const s = runToEnd(createState(rowAnswers));
   const out = outIds(s);
-  for (const b of ['bullmq', 'rabbitmq', 'kafka'] as Transport[]) {
+  for (const b of ['bullmq', 'rabbitmq', 'kafka'] as TransportKey[]) {
     ok(out.has(b), `row: ${b} is ruled out`);
   }
   ok(!out.has('pg-redis'), 'row: pg-redis stays in the running');
-  ok(topPick(s) === 'pg-redis', 'row: pg-redis is the pick');
-  // and it is ruled out at the very first axis — the message's meaning decides before anything else
-  for (const c of s.candidates) {
-    if (c.id !== 'pg-redis') ok(c.outAt === 'message-is', `row: ${c.id} ruled out at message-is`);
+  ok(topKey(rowAnswers, CORE_TRANSPORTS) === 'pg-redis', 'row: pg-redis is the pick');
+  // ruled out at the very first question — the message's meaning decides before anything else
+  for (const c of s.ranked) {
+    if (c.key !== 'pg-redis') ok(c.outAt === 'message', `row: ${c.key} ruled out at the "message" question`);
   }
 }
 
-// ── 5 · Hard constraint — "must replay" rules out BOTH queues, never the log ──────────────────────
+// ── 5 · Hard constraint — "the full history" rules out BOTH queues, never the log ─────────────────
 {
-  const replayReqs: Requirements = { ...SCENARIOS[1].reqs, messageIs: 'event', replay: true };
-  const s = runToEnd(createState(replayReqs));
+  const replayAnswers = SCENARIOS[1].answers; // task2-qc-log
+  const s = runToEnd(createState(replayAnswers));
   const out = outIds(s);
-  ok(out.has('bullmq'), 'replay: bullmq is ruled out (a queue cannot replay)');
-  ok(out.has('rabbitmq'), 'replay: rabbitmq is ruled out (delivers-and-forgets)');
-  ok(!out.has('kafka'), 'replay: kafka stays in (retention is the replay window)');
-  ok(topPick(s) === 'kafka', 'replay: kafka is the pick');
+  ok(out.has('bullmq'), 'full history: bullmq is ruled out (a queue cannot replay)');
+  ok(out.has('rabbitmq'), 'full history: rabbitmq is ruled out (delivers-and-forgets)');
+  ok(!out.has('kafka'), 'full history: kafka stays in (retention is the replay window)');
+  ok(topKey(replayAnswers, CORE_TRANSPORTS) === 'kafka', 'full history: kafka is the pick');
 }
 
-// ── 6 · Kafka is never #1 when per-message delay/priority is required (unless everything else is out)
+// ── 6 · Kafka is never #1 when heavy per-message control is required ──────────────────────────────
 {
-  // A work queue that needs per-message control, no replay → Kafka must lose to a queue.
-  const controlReqs: Requirements = {
-    messageIs: 'work',
-    replay: false,
-    perMessageControl: true,
+  const controlAnswers: Answers = {
+    message: 'work',
+    history: 'no',
+    control: 'heavy',
     consumers: 'one-of-n',
     ordering: 'none',
-    worseError: 'duplicate',
-    scale: 'high',
-    stack: 'node-redis',
+    failure: 'duplicate',
+    throughput: 'thousands',
+    ops: 'minimal',
   };
-  const s = runToEnd(createState(controlReqs));
-  ok(topPick(s) !== 'kafka', 'per-message control: the log is not the pick');
-  const kafka = s.candidates.find((c) => c.id === 'kafka')!;
+  ok(topKey(controlAnswers, CORE_TRANSPORTS) !== 'kafka', 'heavy control: the log is not the pick');
+  const kafka = evaluate(controlAnswers, CORE_TRANSPORTS).find((c) => c.key === 'kafka')!;
   ok(
-    kafka.reasons.some((r) => r.axis === 'per-message-control' && r.delta < 0),
-    'per-message control: kafka is penalised for having no per-message delay/priority',
+    kafka.reasons.some((r) => r.question === 'control' && r.delta < 0),
+    'heavy control: kafka is penalised for having no per-message delay/priority',
   );
 }
 
-// ── 7 · Ruled-out candidates ALWAYS rank below in-the-running ones ─────────────────────────────────
+// ── 7 · Ruled-out candidates ALWAYS rank below in-the-running ones; ranking is a permutation ──────
 for (const sc of SCENARIOS) {
-  const order = ranked(runToEnd(createState(sc.reqs)));
+  const order = runToEnd(createState(sc.answers)).ranked;
   let sawOut = false;
   for (const c of order) {
     if (c.outAt !== null) sawOut = true;
-    else ok(!sawOut, `${sc.id}: no in-running candidate appears below a ruled-out one (${c.id})`);
+    else ok(!sawOut, `${sc.id}: no in-running candidate appears below a ruled-out one (${c.key})`);
   }
-  // ranking is a permutation of all four transports
-  ok(order.length === TRANSPORTS.length, `${sc.id}: ranking includes every candidate`);
-  ok(new Set(order.map((c) => c.id)).size === TRANSPORTS.length, `${sc.id}: no candidate duplicated/dropped`);
+  ok(order.length === CORE_TRANSPORTS.length, `${sc.id}: ranking includes every candidate`);
+  ok(new Set(order.map((c) => c.key)).size === CORE_TRANSPORTS.length, `${sc.id}: no candidate duplicated/dropped`);
 }
 
 // ── 8 · Every scenario has a STRICT winner (no top tie) — the tool gives one answer ───────────────
 for (const sc of SCENARIOS) {
-  const order = ranked(runToEnd(createState(sc.reqs)));
-  const [first, second] = order;
-  const firstEliminated = first.outAt !== null;
-  ok(!firstEliminated, `${sc.id}: the winner is not itself ruled out`);
-  ok(first.score > second.score || second.outAt !== null, `${sc.id}: a strict top pick (no tie at #1)`);
+  const [first, second] = runToEnd(createState(sc.answers)).ranked;
+  ok(first.outAt === null, `${sc.id}: the winner is not itself ruled out`);
+  ok(first.raw > second.raw || second.outAt !== null, `${sc.id}: a strict top pick (no tie at #1)`);
 }
 
 if (failures > 0) {
@@ -136,5 +130,5 @@ if (failures > 0) {
   process.exit(1);
 }
 console.log(
-  '✓ transport-picker engine: four tasks resolve to BullMQ/Kafka/PG+Redis/RabbitMQ; a row rules out every broker, a replay clause rules out both queues; ruled-out sink last; strict winners — all green.',
+  '✓ transport-picker (M13, core 4 on the compass brain): four tasks resolve to BullMQ/Kafka/PG+Redis/RabbitMQ; a row rules out every broker, the full history rules out both queues; ruled-out sink last; strict winners — all green.',
 );

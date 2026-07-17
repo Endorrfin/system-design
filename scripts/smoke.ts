@@ -73,6 +73,7 @@ const SIM_CANARIES: Record<string, string[]> = {
   SlotRaceSim: ['B0', 'FOR UPDATE'], // CHANGED (s4): technical canaries (stay English in both langs)
   OutboxIndexerSim: ['OpenSearch', 'outbox'], // CHANGED (s5): ★ M12 canaries (stay English in both langs)
   TransportPickerSim: ['Kafka', 'BullMQ'], // CHANGED (s6): ★ M13 canaries (product names stay English in both langs)
+  TransportCompassSim: ['Temporal', 'NATS'], // CHANGED (s7): ★ #/decide canaries — the wider-field candidates render
 };
 const FIG_CANARIES: Record<string, string[]> = {
   BroadcastArchitecture: ['PostgreSQL', 'Pacer'],

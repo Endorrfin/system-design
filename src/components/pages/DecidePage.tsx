@@ -1,14 +1,18 @@
 import { useLang } from '../../i18n/lang';
 import { ui } from '../../i18n/ui';
 import { hrefModule } from '../../lib/hashRouter';
-import { TransportPickerSim } from '../sims/TransportPickerSim';
+import { TransportCompassSim } from '../sims/TransportCompassSim';
 
 /*
- * #/decide — the Transport Picker page (ships with Section VI, M13). A themed home for the
- * ★ transport-picker sim: requirements in, a ranked BullMQ / RabbitMQ / Kafka / plain PG+Redis out,
- * with the reasoning shown one axis at a time. The engine + the write-up live in M13.
+ * #/decide — the Transport Compass page. // CHANGED (s7): the general, task-agnostic decision tool
+ * replaced the task-coupled Transport Picker here (the Picker still teaches inside M13 —
+ * TRANSPORT-COMPASS-SPEC §2b: two tools, one profile SSOT). Describe any workload in eight
+ * plain-language questions and the Compass ranks eight curated transport shapes — PG+Redis, BullMQ,
+ * RabbitMQ, Kafka, Redis Streams, NATS/JetStream, managed cloud queues, Temporal — with an argued
+ * verdict: runner-up, the winner's honest "when NOT", what would flip the decision, and deep links to
+ * where this guide proves each claim. The URL carries your answers — share it.
  */
-export function DecidePage() {
+export function DecidePage({ query }: { query?: string }) {
   const { t } = useLang();
   return (
     <div className="content">
@@ -16,16 +20,19 @@ export function DecidePage() {
         <h1 style={{ marginBottom: '0.4rem' }}>{t(ui.decide)}</h1>
         <p className="muted" style={{ maxWidth: 720 }}>
           {t({
-            en: 'Requirements first, transport second. Describe the workload — what the message is, who reads it, whether you must replay, how much per-message control you need — and the picker ranks four honest candidates: plain PostgreSQL + Redis (no broker), BullMQ (a work queue on Redis), RabbitMQ (a message broker) and Kafka (an event log). Load one of the four tasks as a preset, or build your own; step through the axes to see why each candidate rises — or gets ruled out.',
-            uk: 'Спершу вимоги, потім транспорт. Опишіть workload — чим є повідомлення, хто його читає, чи потрібен replay, скільки per-message control треба — і picker ранжує чотири чесні кандидати: чистий PostgreSQL + Redis (без брокера), BullMQ (work queue на Redis), RabbitMQ (message broker) і Kafka (лог подій). Завантажте одну з чотирьох задач як пресет або зберіть свою; проходьте осі, щоб побачити, чому кожен кандидат піднімається — або вибуває.',
+            en: 'Requirements first, transport second — for ANY workload, not just this guide’s four tasks. Answer up to eight plain-language questions (or load an archetype) and the compass ranks eight honest shapes: PostgreSQL + Redis (no broker), BullMQ (a work queue), RabbitMQ (a broker), Kafka (an event log), Redis Streams (a log-lite), NATS / JetStream (a lightweight polyglot broker+stream), a managed cloud queue/stream (SQS / Pub/Sub), and Temporal (a durable workflow). The verdict argues itself: why the winner beats the runner-up, what it will cost you, when NOT to use it, and which single answer would flip the decision. Your answers live in the URL — share the link and the verdict travels with it.',
+            uk: 'Спершу вимоги, потім транспорт — для БУДЬ-ЯКОГО workload, а не лише чотирьох задач цього гайду. Дайте відповідь на до восьми простих питань (або завантажте архетип) — і compass ранжує вісім чесних форм: PostgreSQL + Redis (без брокера), BullMQ (work queue), RabbitMQ (broker), Kafka (лог подій), Redis Streams (log-lite), NATS / JetStream (легкий polyglot broker+stream), managed-черга/потік у хмарі (SQS / Pub/Sub) і Temporal (durable workflow). Вердикт аргументує сам себе: чому переможець обходить другий вибір, скільки він коштуватиме, коли його НЕ брати і яка одна відповідь перевернула б рішення. Відповіді живуть в URL — поділіться посиланням, і вердикт поїде разом із ним.',
           })}
         </p>
       </header>
 
-      <TransportPickerSim />
+      <TransportCompassSim initialQuery={query} />
 
       <p className="dim" style={{ fontSize: '0.82rem', marginTop: '1.4rem' }}>
-        {t({ en: 'The full decision matrix, the four tasks compared, and “when PG+Redis is enough / when NoSQL earns its place” live in ', uk: 'Повна матриця рішень, порівняння чотирьох задач і «коли досить PG+Redis / коли NoSQL виправданий» — у ' })}
+        {t({
+          en: 'The generated 8-transport matrix, “when PG+Redis is enough / when NoSQL earns its place”, and the task-coupled Transport Picker (watch this guide’s four tasks resolve) live in ',
+          uk: 'Згенерована матриця 8 транспортів, «коли досить PG+Redis / коли NoSQL виправданий» і task-звʼязаний Transport Picker (як резолвляться чотири задачі гайду) — у ',
+        })}
         <a href={hrefModule('m13-transport-matrix')}>
           {t({ en: 'Module 13 · Queue vs broker vs log', uk: 'Модулі 13 · Черга проти брокера проти логу' })}
         </a>

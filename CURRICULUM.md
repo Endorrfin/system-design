@@ -14,8 +14,9 @@
 
 ## B. Navigation & UX
 Landing = **tasks overview grid** (one card per section) · collapsible sidebar · global search ·
-level filter (beginner → staff) · mental‑models gallery · bilingual glossary · **Transport Picker**
-(`#/decide`, ships with Section VI).
+level filter (beginner → staff) · mental‑models gallery · bilingual glossary · **Transport Compass**
+(`#/decide`, s7 — the general 8‑candidate decision tool with an argued, shareable verdict; the
+task‑coupled **Transport Picker** teaches inside M13 on the same engine + profile SSOT).
 
 ## C. Data model (refined)
 See `CLAUDE.md` §4 and `../_standard/templates/tier1-spa/types.ts` for the authoritative TypeScript
@@ -65,12 +66,15 @@ Figures shipped with s5: `history-architecture`, `search-tiering`.
 ### Section VI — Feel the tools (`s5-tooling`)
 | # | id | Module | Level | Topics (planned) | Sim | Status |
 |---|---|---|---|---|---|---|
-| 13 | `m13-transport-matrix` | Queue vs broker vs log: the decision matrix | middle | what-is-the-message · the-matrix · pg-redis-is-often-enough · when-nosql-earns-its-place | ★ `transport-picker` (decide page) | ✅ s6 |
+| 13 | `m13-transport-matrix` | Queue vs broker vs log: the decision matrix | middle | what-is-the-message · the-matrix · pg-redis-is-often-enough · when-nosql-earns-its-place | ★ `transport-picker` (M13) · `transport-compass` (`#/decide`) | ✅ s6 · s7 |
 | 14 | `m14-playground` | The playground handbook | middle | how-to-run · bullmq-stand · rabbitmq-stand · kafka-stand · pg-redis-stand · opensearch-stand | — | ✅ handbook (all 5 stands live; topics 5–6 flipped s5) |
 
 ## E. Totals & asset budget
-**6 sections · 14 modules · 5 signature sims** (dispatch-pacing ✅, consumer-groups ✅, slot-race ✅,
-outbox-indexer ✅, transport-picker ✅) · **9 figures ✅**. All 14 modules authored (s6).
+**6 sections · 14 modules · 6 interactives** (5 module hero sims — dispatch-pacing ✅,
+consumer-groups ✅, slot-race ✅, outbox-indexer ✅, transport-picker ✅ — plus the page-level
+`transport-compass` ✅ at `#/decide`, s7) · **9 figures ✅ · 93 glossary terms**. All 14 modules
+authored (s6); `src/data/transportProfiles.ts` (s7) is the transport SSOT that powers both pickers
+and **generates** the M13 matrix.
 
 ## F. Build order
 1. ✅ **s1 (this session):** scaffold + shell port + golden chapter = Section II complete
@@ -87,5 +91,10 @@ outbox-indexer ✅, transport-picker ✅) · **9 figures ✅**. All 14 modules a
    (`transport-picker` sim + engine + golden test) + Section I (M1 platform context, M2 the skeleton
    method) + 3 figures (`platform-architecture`, `skeleton-method`, `transport-decision`) + 6 glossary
    terms (88 total) + polish. **All 14 modules now authored.**
-7. **s7 (next, optional):** study tools (flashcards/quiz/interview/review), the meta code-split when
+7. ✅ **s7:** the **Transport Compass** at `#/decide` — `transportProfiles.ts` (8 shapes × 8 axes
+   SSOT), the shared `transportCompass.ts` engine (fit + adjustments + explicit disqualifiers +
+   verdict + "what would flip it" + deep-link codec), the M13 Transport Picker refactored onto it
+   (core 4, task presets — same winners), the M13 matrix **generated** from the SSOT (8×8), 10
+   archetype presets, 2 golden tests, +5 glossary terms (93).
+8. **s8 (next, optional):** study tools (flashcards/quiz/interview/review), the meta code-split when
    bundle size warrants, and a PDF pack — the remaining deferred tracks.

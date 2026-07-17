@@ -18,7 +18,8 @@ export const sims: Record<string, ComponentType> = {
   'consumer-groups': lazyNamed(() => import('../components/sims/ConsumerGroupsSim'), 'ConsumerGroupsSim'), // s3 ★ M7
   'slot-race': lazyNamed(() => import('../components/sims/SlotRaceSim'), 'SlotRaceSim'), // s4 ★ M9
   'outbox-indexer': lazyNamed(() => import('../components/sims/OutboxIndexerSim'), 'OutboxIndexerSim'), // CHANGED (s5): ★ M12
-  'transport-picker': lazyNamed(() => import('../components/sims/TransportPickerSim'), 'TransportPickerSim'), // CHANGED (s6): ★ M13 (#/decide)
+  'transport-picker': lazyNamed(() => import('../components/sims/TransportPickerSim'), 'TransportPickerSim'), // CHANGED (s7): ★ M13 (the four tasks on the compass brain)
+  'transport-compass': lazyNamed(() => import('../components/sims/TransportCompassSim'), 'TransportCompassSim'), // CHANGED (s7): ★ #/decide — the general 8-candidate compass
 };
 
 // ── Figures ──────────────────────────────────────────────────────────────────
