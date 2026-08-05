@@ -4,7 +4,7 @@ A deep, interactive, **bilingual (EN / UA)** guide to *system design through fou
 multi-tenant messaging platform* — taught with prose **plus** diagrams, tables, mental models and
 hero simulators.
 
-**Live:** https://endorrfin.github.io/system-design-comprehensive-guide/
+**Live:** https://endorrfin.github.io/system-design/
 **Author:** Vasyl Krupka · Senior Fullstack Engineer · 🇺🇦
 
 ---
@@ -90,7 +90,7 @@ quiz / interview / review) remain the deferred track (see `CURRICULUM.md` §F).
 однієї multi-tenant месенджингової платформи* — навчання прозою **плюс** діаграми, таблиці, mental
 models і hero-симулятори.
 
-**Live:** https://endorrfin.github.io/system-design-comprehensive-guide/ · **Автор:** Vasyl Krupka · 🇺🇦
+**Live:** https://endorrfin.github.io/system-design/ · **Автор:** Vasyl Krupka · 🇺🇦
 
 ## Що тут
 **6 секцій · 14 модулів** — чотири задачі проєктування на одному скелеті (*вимоги → сутності →

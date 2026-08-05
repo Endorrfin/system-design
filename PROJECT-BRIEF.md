@@ -65,7 +65,7 @@ public portfolio piece.
 | **Theme** | Dark editorial (ported tokens); fonts **Fraunces** · Inter · JetBrains Mono. Section accents: query/accent/dist/commit/analytics/storage vars. |
 | **Interactivity** | Curated sims only, ~5 signature: `dispatch-pacing` ✅ · consumer‑groups · slot‑race · outbox‑indexer · transport‑picker. Diagram‑first elsewhere. Reduced‑motion fallback everywhere. |
 | **Live emulation** | Two layers: browser sims (above) **and** `_playground/` in‑repo — docker-compose + NestJS/TS stands: 01‑bullmq, 02‑rabbitmq, 03‑kafka, 04‑pg‑redis (booking race), 05‑pg‑opensearch‑s3. Playground is out of the SPA build (eslint/tsc ignore it). |
-| **Deploy** | GitHub Pages via Actions. Repo `system-design-comprehensive-guide` @ `endorrfin` → `https://endorrfin.github.io/system-design-comprehensive-guide/`. `vite base:'./'` + `.nojekyll`. |
+| **Deploy** | GitHub Pages via Actions. Repo `system-design-comprehensive-guide` @ `endorrfin` → `https://endorrfin.github.io/system-design/`. `vite base:'./'` + `.nojekyll`. |
 | **Golden module** | Section II (Task 1 · Smart Broadcasting, M3–M5) + the `dispatch-pacing` sim — shipped in s1. |
 | **Tooling** | Node 22 LTS; TS strict; ESLint clean; `npm run verify` green every session. |
 

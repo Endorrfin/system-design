@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "homepage": "https://endorrfin.github.io/system-design-comprehensive-guide/",
+  "homepage": "https://endorrfin.github.io/system-design/",
   "license": "MIT",
   "author": "Vasyl Krupka",
   "description": "A deep, interactive, bilingual (EN/UA) guide to <DOMAIN>.",
